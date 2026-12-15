@@ -784,7 +784,7 @@
     };
   }
 
-  function exportMarkdownLog() {
+  function buildMarkdownSummary() {
     const { ending, reason } = evaluateEnding();
     const fb = getTesterFeedback();
     const lines = [
@@ -809,7 +809,25 @@
     state.history.forEach((h) => {
       lines.push(`- **${h.nodeId} (${h.chapters.join(", ")}) — ${h.title}:** Choice ${h.choiceId} (*${h.rating}*) — ${h.choiceLabel}`);
     });
-    downloadFile(`playtest-${(state.testerId || "anon").toLowerCase()}.md`, lines.join("\n"), "text/markdown");
+    return lines.join("\n");
+  }
+
+  function exportMarkdownLog() {
+    downloadFile(`playtest-${(state.testerId || "anon").toLowerCase()}.md`, buildMarkdownSummary(), "text/markdown");
+  }
+
+  async function copyPlaytestSummary() {
+    const btn = $("btn-copy-summary");
+    const text = buildMarkdownSummary();
+    try {
+      await navigator.clipboard.writeText(text);
+      if (btn) {
+        btn.textContent = "Copied Summary ✓ — Paste in Chat / Form";
+        setTimeout(() => (btn.textContent = "Copy Playtest Summary (To Send/Paste)"), 2600);
+      }
+    } catch (e) {
+      window.prompt("Copy your playtest summary below:", text);
+    }
   }
 
   function exportJsonLog() {
@@ -979,6 +997,8 @@
       renderDebrief();
     });
 
+    const copyBtn = $("btn-copy-summary");
+    if (copyBtn) copyBtn.addEventListener("click", () => { SFX.playClick(); copyPlaytestSummary(); });
     $("btn-export-md").addEventListener("click", exportMarkdownLog);
     $("btn-export-json").addEventListener("click", exportJsonLog);
 
