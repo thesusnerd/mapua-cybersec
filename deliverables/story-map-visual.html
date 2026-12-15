@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concise Story Map &amp; Ending Scoring Flow — Mepwe Operation Enrollment Shield</title>
+  <style>
+    :root {
+      --bg: #0c0a0b;
+      --surface: #141112;
+      --surface-2: #1c1618;
+      --terminal: #0a0809;
+      --border: #2a2023;
+      --border-strong: #402f34;
+      --text: #f5f2ed;
+      --text-secondary: #cbc3bd;
+      --text-muted: #938882;
+      --cardinal: #c8102e;
+      --gold: #f2b705;
+      --gold-bg: rgba(242, 183, 5, 0.12);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --crimson: #ef4444;
+      --crimson-bg: rgba(239, 68, 68, 0.14);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f1ec;
+      --surface: #ffffff;
+      --surface-2: #f8f5f0;
+      --terminal: #faf8f5;
+      --border: #e3dcd3;
+      --border-strong: #cfc5b8;
+      --text: #181415;
+      --text-secondary: #3f3734;
+      --text-muted: #6f645e;
+      --cardinal: #b11226;
+      --gold: #b88200;
+      --gold-bg: rgba(184, 130, 0, 0.12);
+      --emerald: #059669;
+      --amber: #d97706;
+      --crimson: #dc2626;
+      --purple: #7c3aed;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 20px;
+      background: var(--surface);
+      border-top: 3px solid var(--cardinal);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; }
+    .brand-title { font-weight: 700; font-size: 0.94rem; }
+    .brand-sub { font-size: 0.73rem; color: var(--text-muted); }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn-primary { background: var(--cardinal); border-color: #e11d48; color: #fff; }
+    .btn-primary:hover { background: #a60d26; }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 20px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .filter-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .filter-label {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+    .pill-btn {
+      background: var(--terminal);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn:hover { border-color: var(--gold); color: var(--text); }
+    .pill-btn.active { background: var(--cardinal); border-color: #e11d48; color: #fff; }
+
+    .workspace {
+      flex: 1;
+      max-width: 1460px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 20px 30px;
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .main-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card-scoring { border-top-color: var(--emerald); }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .sub-note { font-size: 0.76rem; color: var(--text-muted); }
+
+    /* Clean Concise 5-Day Flow Grid (Zero Spaghetti!) */
+    .days-stack { display: flex; flex-direction: column; gap: 10px; }
+
+    .day-row {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 10px;
+      align-items: center;
+      background: var(--terminal);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    @media (max-width: 680px) { .day-row { grid-template-columns: 1fr; } }
+
+    .day-badge {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-right: 10px;
+      border-right: 1px solid var(--border);
+    }
+    .day-name { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 800; color: var(--gold); }
+    .day-chaps { font-family: var(--font-mono); font-size: 0.66rem; color: var(--text-muted); }
+
+    .day-nodes {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+
+    .node-arrow {
+      display: flex;
+      align-items: center;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      flex: 0 0 auto;
+    }
+
+    .node-pill {
+      flex: 1 1 0;
+      min-width: 195px;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 9px 11px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .node-pill:hover { border-color: var(--gold); }
+    .node-pill.is-branch { border-left: 3px solid var(--cardinal); background: rgba(200, 16, 46, 0.06); }
+    .node-pill.selected { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(242, 183, 5, 0.25); }
+    .node-pill.dimmed { opacity: 0.22; }
+
+    .np-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.68rem; }
+    .np-id { font-weight: 800; color: var(--gold); }
+    .node-pill.is-branch .np-id { color: #fda4af; }
+    [data-theme="light"] .node-pill.is-branch .np-id { color: var(--cardinal); }
+    .np-ch { color: var(--text-muted); }
+    .np-title { font-weight: 650; font-size: 0.81rem; line-height: 1.25; }
+
+    .np-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+    .mini-tag {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .mini-tag.sets { background: rgba(200, 16, 46, 0.14); border-color: rgba(200, 16, 46, 0.45); color: #fda4af; }
+    [data-theme="light"] .mini-tag.sets { color: var(--cardinal); }
+    .mini-tag.affected { background: var(--gold-bg); border-color: rgba(242, 183, 5, 0.4); color: var(--gold); }
+
+    /* Scoring & Ending Evaluation Waterfall */
+    .score-intro {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      background: var(--terminal);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+    .score-intro strong { color: var(--gold); }
+
+    .gate-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 820px) { .gate-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .gate-grid { grid-template-columns: 1fr; } }
+
+    .gate-card {
+      background: var(--terminal);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .gate-card.end-A { border-top: 3px solid var(--emerald); }
+    .gate-card.end-B { border-top: 3px solid var(--amber); }
+    .gate-card.end-C { border-top: 3px solid var(--purple); }
+    .gate-card.end-D { border-top: 3px solid var(--crimson); }
+    .gate-card.active-ending {
+      box-shadow: 0 0 0 2px var(--gold);
+      background: var(--surface-2);
+    }
+
+    .gate-step { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 800; color: var(--text-muted); }
+    .gate-title { font-weight: 800; font-size: 0.88rem; }
+    .gate-card.end-A .gate-title { color: var(--emerald); }
+    .gate-card.end-B .gate-title { color: var(--amber); }
+    .gate-card.end-C .gate-title { color: var(--purple); }
+    .gate-card.end-D .gate-title { color: var(--crimson); }
+
+    .gate-rule {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 7px 8px;
+    }
+    .gate-note { font-size: 0.74rem; color: var(--text-muted); line-height: 1.4; }
+
+    /* Right Sidebar: Inspector + Live Score Simulator */
+    .side-col {
+      position: sticky;
+      top: 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sim-card { border-top-color: var(--cardinal); }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+    }
+    .slider-head { display: flex; justify-content: space-between; }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+
+    .flag-selects {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 8px 0 10px;
+    }
+    .flag-sel {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+    }
+    .flag-sel select {
+      background: var(--terminal);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 4px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+    }
+
+    .sim-result {
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: var(--terminal);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--emerald);
+    }
+    .sim-result.end-B { border-left-color: var(--amber); }
+    .sim-result.end-C { border-left-color: var(--purple); }
+    .sim-result.end-D { border-left-color: var(--crimson); }
+    .sim-res-title { font-family: var(--font-mono); font-weight: 800; font-size: 0.82rem; margin-bottom: 3px; }
+    .sim-res-reason { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.4; }
+
+    /* Node Choice Inspector */
+    .insp-title { margin: 0 0 6px; font-size: 0.96rem; }
+    .insp-desc { margin: 0 0 10px; font-size: 0.79rem; color: var(--text-muted); line-height: 1.45; }
+    .choice-card {
+      background: var(--terminal);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      font-size: 0.76rem;
+    }
+    .choice-card.optimal { border-left-color: var(--emerald); }
+    .choice-card.mixed { border-left-color: var(--amber); }
+    .choice-card.risky { border-left-color: var(--crimson); }
+    .ch-head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.67rem; font-weight: 800; margin-bottom: 3px; }
+    .ch-opt { color: var(--emerald); }
+    .ch-mix { color: var(--amber); }
+    .ch-rsk { color: var(--crimson); }
+    .ch-label { font-weight: 600; color: var(--text); }
+
+    @media print {
+      .topbar, .filter-bar, .side-col { display: none !important; }
+      .workspace { display: block; padding: 0; }
+      @page { size: landscape; margin: 0.35in; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="../prototype/assets/mepwe-logo.jpg" alt="Mepwe Crest" />
+      <div>
+        <div class="brand-title">Concise Story Map &amp; Ending Scoring Flow</div>
+        <div class="brand-sub">Mepwe Institute of Tekinolojia · How All 14 Decisions + 4 Branches Drive the 4 Endings</div>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="../index.html">← Project Hub</a>
+      <a class="btn btn-primary" href="../prototype/index.html">Play 3D Game →</a>
+      <button class="btn" onclick="window.print()" type="button">Print / PDF</button>
+      <button class="btn" id="btn-theme" type="button">☀ Light</button>
+    </div>
+  </header>
+
+  <section class="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">HIGHLIGHT BRANCH IMPACT:</span>
+      <button class="pill-btn active" data-filter="ALL" type="button">All 14 Decisions</button>
+      <button class="pill-btn" data-filter="B1" type="button">B1 (D01 → D04, D06, D11)</button>
+      <button class="pill-btn" data-filter="B2" type="button">B2 (D04 → D08, D11)</button>
+      <button class="pill-btn" data-filter="B3" type="button">B3 (D07 → D10, Ending C)</button>
+      <button class="pill-btn" data-filter="B4" type="button">B4 (D11 → D12, D13, Ending D)</button>
+    </div>
+    <span class="sub-note">Click any decision box to view its 3 choices · Test scores live on the right →</span>
+  </section>
+
+  <main class="workspace">
+    <div class="main-col">
+      <!-- PART 1: CONCISE 5-DAY WORKFLOW -->
+      <section class="card">
+        <div class="card-head">
+          <span class="kicker">1 · 5-DAY DECISION FLOW (14 DECISIONS · 4 MAJOR BRANCHES)</span>
+          <span class="sub-note">Red border = Major Branch (sets flag) · Gold tag = Mutated by earlier branch</span>
+        </div>
+        <div class="days-stack" id="days-stack"></div>
+      </section>
+
+      <!-- PART 2: CLEAR SCORING & ENDING EVALUATION WATERFALL -->
+      <section class="card card-scoring">
+        <div class="card-head">
+          <span class="kicker">2 · HOW SCORING &amp; BRANCH FLAGS DETERMINE YOUR ENDING</span>
+          <span class="sub-note">Evaluated in strict priority order (Step 1 → Step 4) after Day 5 (D14)</span>
+        </div>
+
+        <div class="score-intro">
+          <span><strong>Starting Scores:</strong> SEC 75 · CONT 75 · TRUST 75 (clamped 0–100)</span>
+          <span>|</span>
+          <span><strong>Optimal Play:</strong> SEC 100 · CONT 99 · TRUST 100</span>
+          <span>|</span>
+          <span><strong>All 14 Decisions</strong> add/subtract points every turn</span>
+        </div>
+
+        <div class="gate-grid" id="gate-grid">
+          <div class="gate-card end-D" data-preset="D">
+            <div class="gate-step">PRIORITY 1 · CRITICAL SHUTDOWN</div>
+            <div class="gate-title">Ending D: Enrollment Lockdown</div>
+            <div class="gate-rule">
+              <strong>B4_IGNORED_LIVE</strong><br/>
+              OR (<strong>B4_REBOOTED</strong> &amp; <strong>SEC &lt; 50</strong>)<br/>
+              OR <strong>SEC &lt; 40</strong><br/>
+              OR <strong>CONT &lt; 30</strong>
+            </div>
+            <div class="gate-note">Uncontained ransomware or severe metric collapse halts enrollment.</div>
+          </div>
+
+          <div class="gate-card end-C" data-preset="C">
+            <div class="gate-step">PRIORITY 2 · SILENT BREACH</div>
+            <div class="gate-title">Ending C: Silent Compromise</div>
+            <div class="gate-rule">
+              <strong>B3_CERT_BYPASSED</strong><br/>
+              OR (<strong>B1_COMPROMISED</strong> &amp;<br/>
+              &nbsp;&nbsp;(<strong>B2_LEFT_OPEN</strong> OR <strong>SEC &lt; 60</strong>))
+            </div>
+            <div class="gate-note">Portal stays online, but audit uncovers stolen PII / tampered records.</div>
+          </div>
+
+          <div class="gate-card end-A" data-preset="A">
+            <div class="gate-step">PRIORITY 3 · BALANCED MASTERY</div>
+            <div class="gate-title">Ending A: Zero-Breach Enrollment</div>
+            <div class="gate-rule">
+              <strong>SEC &ge; 75</strong> &amp; <strong>CONT &ge; 60</strong> &amp; <strong>TRUST &ge; 65</strong><br/>
+              AND no critical flags:<br/>
+              (!B1_COMP, !B2_OPEN, !B3_BYP, !B4_LIVE)
+            </div>
+            <div class="gate-note">6,500 Cardinals enroll safely on time with full CIA balance.</div>
+          </div>
+
+          <div class="gate-card end-B" data-preset="B">
+            <div class="gate-step">PRIORITY 4 · DEFAULT FALLBACK</div>
+            <div class="gate-title">Ending B: Contained Under Pressure</div>
+            <div class="gate-rule">
+              No Lockdown &amp; No Silent Breach,<br/>
+              but <strong>SEC &lt; 75</strong> OR <strong>CONT &lt; 60</strong><br/>
+              OR <strong>TRUST &lt; 65</strong> OR minor flag slip
+            </div>
+            <div class="gate-note">Security survived, but rigid blocks or late containment strained ops.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT SIDEBAR: LIVE ENDING SCORE SIMULATOR + NODE INSPECTOR -->
+    <aside class="side-col">
+      <section class="card sim-card">
+        <div class="card-head" style="margin-bottom:10px;">
+          <span class="kicker">LIVE ENDING SCORE SIMULATOR</span>
+          <button class="btn" id="btn-sim-reset" type="button" style="padding:3px 8px;font-size:0.7rem;">Reset</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>Security Integrity (SEC)</span><strong id="sim-sec-val">90</strong></div>
+          <input id="sim-sec" type="range" min="0" max="100" value="90" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Enrollment Continuity (CONT)</span><strong id="sim-cont-val">85</strong></div>
+          <input id="sim-cont" type="range" min="0" max="100" value="85" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Campus Trust (TRUST)</span><strong id="sim-trust-val">88</strong></div>
+          <input id="sim-trust" type="range" min="0" max="100" value="88" />
+        </div>
+
+        <div class="flag-selects">
+          <label class="flag-sel">B1 (D01)
+            <select id="sim-b1">
+              <option value="B1_VERIFIED">VERIFIED</option>
+              <option value="B1_DELAYED">DELAYED</option>
+              <option value="B1_COMPROMISED">COMPROMISED</option>
+            </select>
+          </label>
+          <label class="flag-sel">B2 (D04)
+            <select id="sim-b2">
+              <option value="B2_HARDENED">HARDENED</option>
+              <option value="B2_IPBLOCK_ONLY">IPBLOCK</option>
+              <option value="B2_LEFT_OPEN">LEFT_OPEN</option>
+            </select>
+          </label>
+          <label class="flag-sel">B3 (D07)
+            <select id="sim-b3">
+              <option value="B3_MITM_STOPPED">MITM_STOPPED</option>
+              <option value="B3_ROLLBACK_BLIND">BLIND_RESTART</option>
+              <option value="B3_CERT_BYPASSED">CERT_BYPASSED</option>
+            </select>
+          </label>
+          <label class="flag-sel">B4 (D11)
+            <select id="sim-b4">
+              <option value="B4_ISOLATED_CLEAN">ISOLATED</option>
+              <option value="B4_REBOOTED_SPREAD">REBOOTED</option>
+              <option value="B4_IGNORED_LIVE">IGNORED_LIVE</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="sim-result" id="sim-result">
+          <div class="sim-res-title" id="sim-res-title">→ Ending A: Zero-Breach Enrollment</div>
+          <div class="sim-res-reason" id="sim-res-reason">Clean flags + SEC ≥ 75, CONT ≥ 60, TRUST ≥ 65.</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="kicker" style="margin-bottom:6px;">SELECTED DECISION CHOICES</div>
+        <h3 class="insp-title" id="insp-title">D01: The Pre-Launch Accreditation Request</h3>
+        <p class="insp-desc" id="insp-desc"></p>
+        <div id="insp-choices"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="../prototype/game-data.js"></script>
+  <script>
+    const DATA = window.GAME_DATA;
+
+    const AFFECTED_BY = {
+      D04: ["← B1"],
+      D06: ["← B1"],
+      D08: ["← B2"],
+      D10: ["← B3"],
+      D11: ["← B1", "← B2"],
+      D12: ["← B4"],
+      D13: ["← B4"]
+    };
+
+    const FILTER_NODES = {
+      ALL: null,
+      B1: new Set(["D01", "D04", "D06", "D11"]),
+      B2: new Set(["D04", "D08", "D11"]),
+      B3: new Set(["D07", "D10"]),
+      B4: new Set(["D11", "D12", "D13"])
+    };
+
+    let activeFilter = "ALL";
+    let selectedNodeId = "D01";
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function renderDays() {
+      const daysMeta = [
+        { day: 1, name: "DAY 1 · MON", ch: "C1 · C2" },
+        { day: 2, name: "DAY 2 · TUE", ch: "C2 · C5" },
+        { day: 3, name: "DAY 3 · WED", ch: "C3 · C4" },
+        { day: 4, name: "DAY 4 · THU", ch: "C4 · C5" },
+        { day: 5, name: "DAY 5 · FRI", ch: "C1 – C5" }
+      ];
+      const fSet = FILTER_NODES[activeFilter];
+      const stack = document.getElementById("days-stack");
+      stack.innerHTML = "";
+
+      daysMeta.forEach((dm) => {
+        const row = document.createElement("div");
+        row.className = "day-row";
+        const nodes = DATA.nodes.filter((n) => n.day === dm.day);
+
+        let nodesHtml = "";
+        nodes.forEach((n, idx) => {
+          if (idx > 0) nodesHtml += `<span class="node-arrow">→</span>`;
+          const dim = fSet && !fSet.has(n.id);
+          const sel = selectedNodeId === n.id;
+          const tags = [];
+          if (n.branchId) tags.push(`<span class="mini-tag sets">SETS ${n.branchId}</span>`);
+          if (n.id === "D02") tags.push(`<span class="mini-tag">LEGITIMATE</span>`);
+          (AFFECTED_BY[n.id] || []).forEach((t) => tags.push(`<span class="mini-tag affected">${t}</span>`));
+
+          nodesHtml += `
+            <button type="button" class="node-pill ${n.branchId ? "is-branch" : ""} ${sel ? "selected" : ""} ${dim ? "dimmed" : ""}" data-node="${n.id}">
+              <div class="np-top">
+                <span class="np-id">${n.id}${n.branchId ? ` · ${n.branchId}` : ""}</span>
+                <span class="np-ch">${n.chapters.join("/")}</span>
+              </div>
+              <div class="np-title">${esc(n.title)}</div>
+              <div class="np-tags">${tags.join("")}</div>
+            </button>
+          `;
+        });
+
+        row.innerHTML = `
+          <div class="day-badge">
+            <span class="day-name">${dm.name}</span>
+            <span class="day-chaps">${dm.ch}</span>
+          </div>
+          <div class="day-nodes">${nodesHtml}</div>
+        `;
+        stack.appendChild(row);
+      });
+
+      document.querySelectorAll("[data-node]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedNodeId = btn.dataset.node;
+          renderDays();
+          inspectNode(selectedNodeId);
+        });
+      });
+    }
+
+    function inspectNode(id) {
+      const n = DATA.nodes.find((x) => x.id === id);
+      if (!n) return;
+      document.getElementById("insp-title").textContent = `${n.id}: ${n.title}`;
+      document.getElementById("insp-desc").textContent = `${n.dayLabel} · CompTIA Security+ ${n.chapters.join(", ")}`;
+      const chs = n.getChoices({ flags: {} });
+      const fmt = (v) => (v > 0 ? `+${v}` : `${v}`);
+      document.getElementById("insp-choices").innerHTML = chs.map((c) => `
+        <div class="choice-card ${c.rating}">
+          <div class="ch-head">
+            <span class="${c.rating === "optimal" ? "ch-opt" : c.rating === "mixed" ? "ch-mix" : "ch-rsk"}">OPT ${c.id} · ${c.rating.toUpperCase()}</span>
+            <span>SEC ${fmt(c.deltas.security)} · CONT ${fmt(c.deltas.continuity)} · TRUST ${fmt(c.deltas.trust)}</span>
+          </div>
+          <div class="ch-label">${esc(c.label)}</div>
+        </div>
+      `).join("");
+    }
+
+    // Live Ending Score Evaluator (matches prototype/app.js 100%)
+    function evaluateSimulator() {
+      const sec = Number(document.getElementById("sim-sec").value);
+      const cont = Number(document.getElementById("sim-cont").value);
+      const trust = Number(document.getElementById("sim-trust").value);
+      const b1 = document.getElementById("sim-b1").value;
+      const b2 = document.getElementById("sim-b2").value;
+      const b3 = document.getElementById("sim-b3").value;
+      const b4 = document.getElementById("sim-b4").value;
+
+      document.getElementById("sim-sec-val").textContent = sec;
+      document.getElementById("sim-cont-val").textContent = cont;
+      document.getElementById("sim-trust-val").textContent = trust;
+
+      let end = "B";
+      let title = "Ending B: Contained Under Pressure";
+      let reason = "No lockdown or silent breach, but metrics or minor flags fell below Ending A thresholds.";
+
+      if (b4 === "B4_IGNORED_LIVE") {
+        end = "D"; title = "Ending D: Enrollment Lockdown";
+        reason = "Priority 1 triggered: B4_IGNORED_LIVE (ransomware dropper left active).";
+      } else if (b4 === "B4_REBOOTED_SPREAD" && sec < 50) {
+        end = "D"; title = "Ending D: Enrollment Lockdown";
+        reason = `Priority 1 triggered: B4_REBOOTED_SPREAD combined with SEC ${sec} (< 50).`;
+      } else if (sec < 40 || cont < 30) {
+        end = "D"; title = "Ending D: Enrollment Lockdown";
+        reason = `Priority 1 triggered: Critical metric collapse (SEC ${sec}, CONT ${cont}).`;
+      } else if (b3 === "B3_CERT_BYPASSED") {
+        end = "C"; title = "Ending C: Silent Compromise";
+        reason = "Priority 2 triggered: B3_CERT_BYPASSED (rogue MITM root cert trusted).";
+      } else if (b1 === "B1_COMPROMISED" && (b2 === "B2_LEFT_OPEN" || sec < 60)) {
+        end = "C"; title = "Ending C: Silent Compromise";
+        reason = `Priority 2 triggered: B1_COMPROMISED unmitigated (B2=${b2}, SEC=${sec}).`;
+      } else if (
+        sec >= 75 && cont >= 60 && trust >= 65 &&
+        b1 !== "B1_COMPROMISED" && b2 !== "B2_LEFT_OPEN" && b3 !== "B3_CERT_BYPASSED" && b4 !== "B4_IGNORED_LIVE"
+      ) {
+        end = "A"; title = "Ending A: Zero-Breach Enrollment";
+        reason = `Priority 3 met: Clean flags + balanced CIA scores (SEC ${sec} ≥ 75, CONT ${cont} ≥ 60, TRUST ${trust} ≥ 65).`;
+      }
+
+      const box = document.getElementById("sim-result");
+      box.className = `sim-result end-${end}`;
+      document.getElementById("sim-res-title").textContent = `→ ${title}`;
+      document.getElementById("sim-res-reason").textContent = reason;
+
+      document.querySelectorAll(".gate-card").forEach((gc) => {
+        gc.classList.toggle("active-ending", gc.dataset.preset === end);
+      });
+    }
+
+    // Clicking an Ending Gate card loads an example score preset for that Ending!
+    const PRESETS = {
+      A: { sec: 95, cont: 90, trust: 92, b1: "B1_VERIFIED", b2: "B2_HARDENED", b3: "B3_MITM_STOPPED", b4: "B4_ISOLATED_CLEAN" },
+      B: { sec: 92, cont: 55, trust: 85, b1: "B1_VERIFIED", b2: "B2_HARDENED", b3: "B3_MITM_STOPPED", b4: "B4_ISOLATED_CLEAN" },
+      C: { sec: 80, cont: 88, trust: 72, b1: "B1_VERIFIED", b2: "B2_HARDENED", b3: "B3_CERT_BYPASSED", b4: "B4_ISOLATED_CLEAN" },
+      D: { sec: 35, cont: 65, trust: 50, b1: "B1_VERIFIED", b2: "B2_HARDENED", b3: "B3_MITM_STOPPED", b4: "B4_IGNORED_LIVE" }
+    };
+
+    document.querySelectorAll(".gate-card").forEach((gc) => {
+      gc.addEventListener("click", () => {
+        const p = PRESETS[gc.dataset.preset];
+        if (!p) return;
+        document.getElementById("sim-sec").value = p.sec;
+        document.getElementById("sim-cont").value = p.cont;
+        document.getElementById("sim-trust").value = p.trust;
+        document.getElementById("sim-b1").value = p.b1;
+        document.getElementById("sim-b2").value = p.b2;
+        document.getElementById("sim-b3").value = p.b3;
+        document.getElementById("sim-b4").value = p.b4;
+        evaluateSimulator();
+      });
+    });
+
+    ["sim-sec","sim-cont","sim-trust","sim-b1","sim-b2","sim-b3","sim-b4"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", evaluateSimulator);
+      document.getElementById(id).addEventListener("change", evaluateSimulator);
+    });
+
+    document.getElementById("btn-sim-reset").addEventListener("click", () => {
+      document.querySelector('.gate-card[data-preset="A"]').click();
+    });
+
+    document.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderDays();
+      });
+    });
+
+    // Theme toggle
+    function applyTheme(t) {
+      const theme = t === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+      try { localStorage.setItem("mepwe_ui_theme", theme); } catch (e) {}
+      document.getElementById("btn-theme").textContent = theme === "light" ? "☾ Dark" : "☀ Light";
+    }
+    let saved = "dark";
+    try { saved = localStorage.getItem("mepwe_ui_theme") || "dark"; } catch (e) {}
+    applyTheme(saved);
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    });
+
+    renderDays();
+    inspectNode("D01");
+    evaluateSimulator();
+  </script>
+</body>
+</html>

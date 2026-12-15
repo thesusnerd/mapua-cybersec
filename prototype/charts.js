@@ -190,6 +190,23 @@ window.CyberCharts = (function () {
       }
     }
 
+    // Causal branch mutation arcs (B1->D04/D06, B2->D08/D11, B3->D10/EndC, B4->D12/D13/EndD)
+    const causalArcs = [
+      { from: "D01", to: "D04", color: "#ef4444", label: "B1" },
+      { from: "D01", to: "D06", color: "#10b981", label: "B1 IOC" },
+      { from: "D04", to: "D08", color: "#ef4444", label: "B2" },
+      { from: "D07", to: "D10", color: "#a78bfa", label: "B3" },
+      { from: "D11", to: "D13", color: "#ef4444", label: "B4" }
+    ]
+      .map((c) => {
+        const a = positions[c.from];
+        const b = positions[c.to];
+        const cx = (a.x + b.x) / 2 - 48;
+        const cy = (a.y + b.y) / 2;
+        return `<path d="M ${a.x - 40} ${a.y + 24} Q ${cx} ${cy}, ${b.x - 40} ${b.y - 24}" fill="none" stroke="${c.color}" stroke-opacity="0.7" stroke-width="1.8" stroke-dasharray="5,3" />`;
+      })
+      .join("");
+
     // Day row labels
     const dayLabels = [1, 2, 3, 4, 5]
       .map((d) => `<text x="16" y="${rowY[d] + 4}" fill="#f2b705" font-size="10.5" font-weight="800" font-family="ui-monospace,monospace">DAY ${d}</text>`)
@@ -243,6 +260,7 @@ window.CyberCharts = (function () {
       <svg viewBox="0 0 ${w} ${h}" class="storymap-svg" role="img" aria-label="Interactive Branching Story Map Flowchart">
         ${dayLabels}
         ${edgesSvg}
+        ${causalArcs}
         ${endingEdges}
         ${nodesSvg}
         ${endingNodes}
