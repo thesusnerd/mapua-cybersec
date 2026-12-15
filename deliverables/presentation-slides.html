@@ -198,6 +198,67 @@
     }
     .zone-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px; }
 
+    /* Prototype Screenshot Showcase Cards */
+    .shot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 6px;
+    }
+    @media (max-width: 820px) { .shot-grid { grid-template-columns: 1fr; } }
+    .shot-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--gold);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .shot-card.red { border-top-color: var(--cardinal); }
+    .shot-img-wrap {
+      position: relative;
+      background: #080708;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .shot-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+    .shot-img-wrap:hover img { transform: scale(1.03); }
+    .shot-caption {
+      padding: 11px 14px;
+      border-top: 1px solid var(--border);
+    }
+    .shot-cap-title { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 800; color: var(--gold); margin-bottom: 3px; }
+    .shot-cap-desc { font-size: 0.79rem; color: var(--muted); margin: 0; line-height: 1.4; }
+
+    /* Lightbox Zoom Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(8, 6, 7, 0.92);
+      display: none;
+      place-items: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 88vh;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+    }
+
     /* Horizontal Timeline */
     .timeline { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
     @media (max-width: 860px) { .timeline { grid-template-columns: repeat(2, 1fr); } }
@@ -236,7 +297,7 @@
     <div class="deck-nav">
       <a class="btn" href="../index.html">← Project Hub</a>
       <button class="btn" id="btn-prev" type="button">← Prev</button>
-      <span class="slide-counter" id="slide-counter">1 / 11</span>
+      <span class="slide-counter" id="slide-counter">1 / 12</span>
       <button class="btn" id="btn-next" type="button">Next →</button>
       <a class="btn btn-cardinal" href="../prototype/index.html">Launch 3D Game →</a>
     </div>
@@ -367,9 +428,40 @@
       </div>
     </section>
 
-    <!-- SLIDE 5: GAME DESIGN — MECHANICS & 3D ARCHITECTURE -->
+    <!-- SLIDE 5: PROTOTYPE SCREENSHOTS — 3D CAMPUS & CIA TELEMETRY -->
     <section class="slide">
-      <div class="kicker">05 · Game Design Document</div>
+      <div class="kicker">05 · Prototype Showcase · Live Screenshots</div>
+      <h2>3D Mepwe Campus Network &amp; CIA Telemetry Console</h2>
+      <div class="shot-grid">
+        <div class="shot-card">
+          <div class="shot-img-wrap" data-zoom="assets/shot-3d-campus.png" title="Click to enlarge screenshot">
+            <img src="assets/shot-3d-campus.png" alt="3D Mepwe Campus Network with WAF Shield Dome and Rogue Wi-Fi AP" />
+          </div>
+          <div class="shot-caption">
+            <div class="shot-cap-title">3D CAMPUS TOPOLOGY (THREE.JS · EXPANDED VIEW)</div>
+            <p class="shot-cap-desc">6 multi-part architectural buildings, green WAF shield dome on Edge DC, and pulsing red Rogue Wi-Fi AP at Student Union.</p>
+          </div>
+        </div>
+        <div class="shot-card red">
+          <div class="shot-img-wrap" data-zoom="assets/shot-cia-telemetry.png" title="Click to enlarge screenshot">
+            <img src="assets/shot-cia-telemetry.png" alt="2-Column SOC Workspace showing CIA Radial Gauges, Strained Posture Banner, and Forensic Evidence Inspector" />
+          </div>
+          <div class="shot-caption">
+            <div class="shot-cap-title">CIA TELEMETRY, STRAINED ALERT &amp; FORENSICS</div>
+            <p class="shot-cap-desc">Live circular radial gauges, Strained Posture warning banner, CIA trajectory chart, branch chips, and raw SMTP evidence.</p>
+          </div>
+        </div>
+      </div>
+      <div class="pill-row" style="margin-top:12px;">
+        <span class="pill">Click either screenshot to zoom full-screen</span>
+        <span class="pill">Dark &amp; Mapúa Light Mode</span>
+        <span class="pill">Web Audio Tactile SFX</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: GAME DESIGN — MECHANICS & 3D ARCHITECTURE -->
+    <section class="slide">
+      <div class="kicker">06 · Game Design Document</div>
       <h2>CIA Telemetry &amp; 3D Campus Network Zones</h2>
       <div class="grid-3">
         <div class="icon-card accent-green">
@@ -395,9 +487,9 @@
       </div>
     </section>
 
-    <!-- SLIDE 6: COMPTIA SECURITY+ C1–C5 -->
+    <!-- SLIDE 7: COMPTIA SECURITY+ C1–C5 -->
     <section class="slide">
-      <div class="kicker">06 · Curriculum Alignment</div>
+      <div class="kicker">07 · Curriculum Alignment</div>
       <h2>CompTIA Security+ Chapters 1–5 Mapped</h2>
       <div class="chap-list">
         <div class="chap-row">
@@ -428,9 +520,9 @@
       </div>
     </section>
 
-    <!-- SLIDE 7: BRANCHING & SCORING GATE -->
+    <!-- SLIDE 8: BRANCHING & SCORING GATE -->
     <section class="slide">
-      <div class="kicker">07 · Story Map &amp; Scoring Gate</div>
+      <div class="kicker">08 · Story Map &amp; Scoring Gate</div>
       <h2>4 Stateful Branches + CIA Scores → 4 Endings</h2>
       <div class="grid-4">
         <div class="icon-card accent-red">
@@ -459,9 +551,9 @@
       </div>
     </section>
 
-    <!-- SLIDE 8: LIVE PROTOTYPE WALKTHROUGH -->
+    <!-- SLIDE 9: LIVE PROTOTYPE WALKTHROUGH -->
     <section class="slide">
-      <div class="kicker">08 · Live Prototype Demo (5–7 Minutes)</div>
+      <div class="kicker">09 · Live Prototype Demo (5–7 Minutes)</div>
       <h2>Sample Playthrough &amp; Live Branch Flip</h2>
       <div class="grid-2">
         <div class="icon-card accent-gold">
@@ -486,9 +578,9 @@
       </div>
     </section>
 
-    <!-- SLIDE 9: PLAYTESTING, ETHICS & QA -->
+    <!-- SLIDE 10: PLAYTESTING, ETHICS & QA -->
     <section class="slide">
-      <div class="kicker">09 · Evaluation &amp; Ethics</div>
+      <div class="kicker">10 · Evaluation &amp; Ethics</div>
       <h2>Verified Quality &amp; Ethical Safeguards</h2>
       <div class="grid-2">
         <div class="icon-card accent-green">
@@ -510,9 +602,9 @@
       </div>
     </section>
 
-    <!-- SLIDE 10: 6-WEEK SOLO SCHEDULE -->
+    <!-- SLIDE 11: 6-WEEK SOLO SCHEDULE -->
     <section class="slide">
-      <div class="kicker">10 · Solo Execution Plan</div>
+      <div class="kicker">11 · Solo Execution Plan</div>
       <h2>6-Week Development &amp; Evaluation Timeline</h2>
       <div class="timeline">
         <div class="wk-card"><div class="wk-num">WEEK 1</div><div class="wk-title">Proposal</div><div class="wk-desc">Setting, Security+ C1–C5 map &amp; 2-page proposal.</div></div>
@@ -524,12 +616,12 @@
       </div>
     </section>
 
-    <!-- SLIDE 11: CLOSING -->
+    <!-- SLIDE 12: CLOSING -->
     <section class="slide">
       <div class="title-row">
         <img class="hero-crest" src="../prototype/assets/mepwe-logo.jpg" alt="Mepwe Crest" />
         <div>
-          <div class="kicker">11 · Thank You &amp; Q&amp;A</div>
+          <div class="kicker">12 · Thank You &amp; Q&amp;A</div>
           <h1>Questions &amp; Feedback</h1>
         </div>
       </div>
@@ -544,7 +636,12 @@
     </section>
   </main>
 
-  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:9%;"></div></div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:8%;"></div></div>
+
+  <!-- Full-Screen Screenshot Zoom Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <img id="lightbox-img" src="" alt="Enlarged Prototype Screenshot" />
+  </div>
 
   <script>
     const slides = Array.from(document.querySelectorAll(".slide"));
@@ -557,7 +654,20 @@
     }
     document.getElementById("btn-prev").addEventListener("click", () => show(idx - 1));
     document.getElementById("btn-next").addEventListener("click", () => show(idx + 1));
+
+    // Click-to-zoom lightbox on screenshots
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightbox-img");
+    document.querySelectorAll("[data-zoom]").forEach((el) => {
+      el.addEventListener("click", () => {
+        lbImg.src = el.getAttribute("data-zoom");
+        lb.classList.add("open");
+      });
+    });
+    lb.addEventListener("click", () => lb.classList.remove("open"));
+
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { lb.classList.remove("open"); return; }
       if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); show(idx + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); show(idx - 1); }
     });
