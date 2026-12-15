@@ -522,31 +522,35 @@
 
     <!-- SLIDE 8: BRANCHING & SCORING GATE -->
     <section class="slide">
-      <div class="kicker">08 · Story Map &amp; Scoring Gate</div>
-      <h2>4 Stateful Branches + CIA Scores → 4 Endings</h2>
+      <div class="kicker">08 · Story Map &amp; Ending Rules</div>
+      <h2>How Your Choices Shape the Story &amp; Final Ending</h2>
       <div class="grid-4">
         <div class="icon-card accent-red">
-          <div class="ic-title" style="color:#fda4af;">B1 · D01 (Day 1)</div>
-          <p class="ic-text">Dean Phish → mutates <strong>D04</strong> SIEM login, <strong>D06</strong> IOC match &amp; <strong>D11</strong> targeting.</p>
+          <div class="ic-box red"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <div class="ic-title" style="color:#fda4af;">Day 1 · Fake "Dean" Email</div>
+          <p class="ic-text">Approving hands attackers an admin login for Day 2; verifying by phone logs their IP to catch later lures.</p>
         </div>
         <div class="icon-card accent-red">
-          <div class="ic-title" style="color:#fda4af;">B2 · D04 (Day 2)</div>
-          <p class="ic-text">Staging Port → mutates <strong>D08</strong> SQL mirror integrity &amp; <strong>D11</strong> lateral SMB.</p>
+          <div class="ic-box red"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg></div>
+          <div class="ic-title" style="color:#fda4af;">Day 2 · Exposed Server</div>
+          <p class="ic-text">Leaving staging public lets attackers tamper with Day 3's database patch and probe internal servers.</p>
         </div>
         <div class="icon-card accent-red">
-          <div class="ic-title" style="color:#fda4af;">B3 · D07 (Day 3)</div>
-          <p class="ic-text">Rogue Wi-Fi TLS → mutates <strong>D10</strong> forged receipts &amp; gates <strong>Ending C</strong>.</p>
+          <div class="ic-box red"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
+          <div class="ic-title" style="color:#fda4af;">Day 3 · Rogue Wi-Fi Alert</div>
+          <p class="ic-text">Trusting the fake Wi-Fi certificate steals student logins and routes the school into <strong>Ending C</strong>.</p>
         </div>
         <div class="icon-card accent-red">
-          <div class="ic-title" style="color:#fda4af;">B4 · D11 (Day 4)</div>
-          <p class="ic-text">Cashier EDR → mutates <strong>D12</strong> beacons, <strong>D13</strong> Ransomware &amp; gates <strong>Ending D</strong>.</p>
+          <div class="ic-box red"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="ic-title" style="color:#fda4af;">Day 4 · Ransomware Alert</div>
+          <p class="ic-text">Ignoring the Cashier PC alert triggers a Day 5 ransomware lockout and routes into <strong>Ending D</strong>.</p>
         </div>
       </div>
       <div class="pill-row">
-        <span class="pill" style="border-color:var(--emerald);color:var(--emerald);">Ending A: Clean + SEC&ge;75, CONT&ge;60, TRUST&ge;65</span>
-        <span class="pill">Ending B: Trade-Offs</span>
-        <span class="pill" style="border-color:var(--purple);color:var(--purple);">Ending C: Silent Breach</span>
-        <span class="pill" style="border-color:var(--crimson);color:var(--crimson);">Ending D: Lockdown</span>
+        <span class="pill" style="border-color:var(--emerald);color:var(--emerald);">Ending A · Zero-Breach (No major breach + High CIA Scores)</span>
+        <span class="pill">Ending B · Under Pressure (Delays / Trade-Offs)</span>
+        <span class="pill" style="border-color:var(--purple);color:var(--purple);">Ending C · Silent Breach (Hidden Data Theft)</span>
+        <span class="pill" style="border-color:var(--crimson);color:var(--crimson);">Ending D · Lockdown (Ransomware / Collapse)</span>
         <a class="btn btn-cardinal" href="story-map-visual.html" style="margin-left:auto;">Interactive Story Map &amp; Simulator →</a>
       </div>
     </section>
