@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mepwe Institute of Tekinolojia — Operation Enrollment Shield Project Hub</title>
+  <style>
+    :root {
+      --bg: #0c0a0b;
+      --surface: #141112;
+      --surface-2: #1c1618;
+      --terminal: #0a0809;
+      --border: #2a2023;
+      --border-strong: #402f34;
+      --text: #f5f2ed;
+      --text-secondary: #cbc3bd;
+      --text-muted: #938882;
+      --cardinal: #c8102e;
+      --gold: #f2b705;
+      --gold-bg: rgba(242, 183, 5, 0.12);
+      --emerald: #10b981;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f1ec;
+      --surface: #ffffff;
+      --surface-2: #f8f5f0;
+      --terminal: #f9f7f4;
+      --border: #e3dcd3;
+      --border-strong: #cfc5b8;
+      --text: #181415;
+      --text-secondary: #3f3734;
+      --text-muted: #6f645e;
+      --cardinal: #b11226;
+      --gold: #b88200;
+      --gold-bg: rgba(184, 130, 0, 0.11);
+      --emerald: #059669;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 22px;
+      background: var(--surface);
+      border-top: 3px solid var(--cardinal);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand img {
+      width: 36px; height: 36px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--gold); background: #fef08a;
+    }
+    .brand-title { font-weight: 700; font-size: 0.96rem; }
+    .brand-sub { font-size: 0.74rem; color: var(--text-muted); }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn-primary { background: var(--cardinal); border-color: #e11d48; color: #fff; }
+    .btn-primary:hover { background: #a60d26; border-color: var(--gold); }
+
+    .layout {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 72px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .side-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin: 10px 0 8px;
+      text-transform: uppercase;
+    }
+    .side-kicker:first-child { margin-top: 0; }
+
+    .side-toggle {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 6px 4px;
+      margin: 12px 0 6px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .side-toggle:hover { background: var(--surface-2); border-color: var(--border); }
+    .side-toggle-meta { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 0.72rem; }
+    .doc-list.collapsed { display: none; }
+
+    .launch-list, .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .launch-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 650;
+    }
+    .launch-link:hover { border-color: var(--gold); color: var(--gold); }
+    .launch-link.featured {
+      background: var(--cardinal);
+      border-color: #e11d48;
+      color: #fff;
+    }
+    .launch-link.featured:hover { background: #a60d26; color: #fff; }
+
+    .doc-btn {
+      text-align: left;
+      width: 100%;
+      background: var(--terminal);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .doc-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .doc-btn.active {
+      border-color: var(--gold);
+      background: var(--gold-bg);
+      color: var(--text);
+    }
+    .doc-name { font-weight: 650; font-size: 0.82rem; }
+    .doc-file { font-family: var(--font-mono); font-size: 0.69rem; color: var(--text-muted); }
+
+    /* Markdown Reader Pane */
+    .reader-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--cardinal);
+      border-radius: 10px;
+      min-width: 0;
+    }
+
+    .reader-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 8px 8px 0 0;
+    }
+    .reader-path {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .md-body {
+      padding: 24px 30px 36px;
+      overflow-x: auto;
+    }
+    .md-body h1 { margin: 0 0 14px; font-size: 1.65rem; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+    .md-body h2 { margin: 24px 0 10px; font-size: 1.24rem; color: var(--gold); border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    .md-body h3 { margin: 18px 0 8px; font-size: 1.04rem; color: var(--text); }
+    .md-body p { margin: 0 0 11px; color: var(--text-secondary); font-size: 0.93rem; }
+    .md-body ul, .md-body ol { margin: 0 0 12px; padding-left: 22px; color: var(--text-secondary); font-size: 0.92rem; }
+    .md-body li { margin-bottom: 4px; }
+    .md-body blockquote {
+      margin: 12px 0;
+      padding: 10px 14px;
+      border-left: 3px solid var(--gold);
+      background: var(--terminal);
+      border-radius: 0 6px 6px 0;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+    .md-body code {
+      font-family: var(--font-mono);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.85em;
+      color: var(--gold);
+    }
+    .md-body pre {
+      background: var(--terminal);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+    .md-body pre code { background: none; border: none; padding: 0; color: inherit; }
+    .md-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 0.84rem;
+    }
+    .md-body th, .md-body td {
+      border: 1px solid var(--border-strong);
+      padding: 7px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .md-body th {
+      background: var(--surface-2);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+    }
+    .md-body td { color: var(--text-secondary); }
+    .md-body hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+
+    /* Hero Home View */
+    .hidden { display: none !important; }
+    .hero-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--cardinal);
+      border-radius: 10px;
+      padding: 34px 36px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .hero-crest {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--gold);
+      box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.3);
+      background: #fef08a;
+      flex: 0 0 82px;
+    }
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+    }
+    .hero-lead {
+      margin: 0 0 22px;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-width: 72ch;
+    }
+    .hero-cta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .btn-lg { padding: 10px 18px; font-size: 0.88rem; }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .h-stat {
+      background: var(--terminal);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .h-stat-num {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .h-stat-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .hero-section-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin: 0 0 10px;
+    }
+    .quick-docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .quick-doc-card {
+      text-align: left;
+      background: var(--terminal);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 13px 15px;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .quick-doc-card:hover { border-color: var(--gold); background: var(--surface-2); }
+    .qd-tag { font-family: var(--font-mono); font-size: 0.67rem; color: var(--gold); font-weight: 700; margin-bottom: 4px; }
+    .qd-title { font-weight: 700; font-size: 0.88rem; margin-bottom: 3px; }
+    .qd-desc { font-size: 0.77rem; color: var(--text-muted); }
+
+    .home-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      background: var(--terminal);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .home-btn.active { border-color: var(--gold); background: var(--gold-bg); color: var(--gold); }
+    .home-btn:hover { border-color: var(--gold); }
+
+    @media print {
+      .topbar, .sidebar, .reader-bar { display: none !important; }
+      .layout { display: block; padding: 0; }
+      .reader-card { border: none; }
+      .md-body { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="prototype/assets/mepwe-logo.jpg" alt="Mepwe Crest" />
+      <div>
+        <div class="brand-title">Mepwe Institute of Tekinolojia — Project Hub</div>
+        <div class="brand-sub">Operation Enrollment Shield · Option 03 (Cyber Choices) · CompTIA Security+ C1–C5</div>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href="prototype/index.html">Play 3D Game →</a>
+      <a class="btn" href="deliverables/presentation-slides.html">Slide Deck →</a>
+      <a class="btn" href="deliverables/proposal-print.html">2-Page Proposal PDF →</a>
+      <button class="btn" id="btn-theme" type="button">☀ Light</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <button class="home-btn active" id="btn-hub-home" type="button">
+        <span>Project Overview (Home)</span><span>⌂</span>
+      </button>
+
+      <div class="side-kicker">Interactive Deliverables</div>
+      <div class="launch-list">
+        <a class="launch-link featured" href="prototype/index.html">
+          <span>Play 3D Simulation</span><span>→</span>
+        </a>
+        <a class="launch-link" href="deliverables/presentation-slides.html">
+          <span>10-Slide Presentation Deck</span><span>→</span>
+        </a>
+        <a class="launch-link" href="deliverables/proposal-print.html">
+          <span>Print-Ready 2-Page Proposal</span><span>→</span>
+        </a>
+      </div>
+
+      <button class="side-toggle" id="btn-toggle-docs" type="button" aria-expanded="true">
+        <span>Readable Project Docs (.md)</span>
+        <span class="side-toggle-meta"><span id="docs-count">8</span><span id="docs-chevron">▾</span></span>
+      </button>
+      <div class="doc-list" id="doc-list"></div>
+    </aside>
+
+    <!-- Hero Overview Pane (Default Landing View) -->
+    <section class="hero-pane" id="hero-pane">
+      <div class="hero-top">
+        <img class="hero-crest" src="prototype/assets/mepwe-logo.jpg" alt="Mepwe Institute of Tekinolojia Crest" />
+        <div>
+          <div class="hero-kicker">Mepwe Institute of Tekinolojia · Option 03 (Cyber Choices)</div>
+          <h1 class="hero-title">Operation Enrollment Shield</h1>
+        </div>
+      </div>
+
+      <p class="hero-lead">
+        A solo-developed <strong>3D branching cybersecurity simulation game</strong> aligned with
+        <strong>CompTIA Security+ Chapters 1–5</strong>. Defend Mepwe Institute of Tekinolojia's 5-day Online Enrollment Week
+        by inspecting raw forensic evidence, navigating 4 state-changing branches, and balancing Security Integrity, Enrollment Continuity, and Campus Trust.
+      </p>
+
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="prototype/index.html">Launch 3D Simulation →</a>
+        <a class="btn btn-lg" href="deliverables/presentation-slides.html">Open 10-Slide Deck →</a>
+        <a class="btn btn-lg" href="deliverables/proposal-print.html">Print 2-Page Proposal PDF →</a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="h-stat">
+          <div class="h-stat-num">14</div>
+          <div class="h-stat-label">Hard-Mode Decisions (D01–D14)</div>
+        </div>
+        <div class="h-stat">
+          <div class="h-stat-num">4 + 4</div>
+          <div class="h-stat-label">Stateful Branches &amp; Endings</div>
+        </div>
+        <div class="h-stat">
+          <div class="h-stat-num">C1 – C5</div>
+          <div class="h-stat-label">CompTIA Security+ Mapped</div>
+        </div>
+        <div class="h-stat">
+          <div class="h-stat-num">46 Terms</div>
+          <div class="h-stat-label">Built-In Searchable Glossary</div>
+        </div>
+      </div>
+
+      <div class="hero-section-label">Start Reading Key Documents</div>
+      <div class="quick-docs-grid">
+        <button class="quick-doc-card" data-open-doc="07-presentation-script.md" type="button">
+          <div class="qd-tag">PRESENTATION</div>
+          <div class="qd-title">Solo 6-Min Demo Script &amp; Q&amp;A</div>
+          <div class="qd-desc">Timed talking points, Presenter Mode branch flips, and top 6 professor Q&amp;A answers.</div>
+        </button>
+        <button class="quick-doc-card" data-open-doc="06-study-cheatsheet.md" type="button">
+          <div class="qd-tag">STUDY GUIDE</div>
+          <div class="qd-title">Study Cheatsheet &amp; Answer Key</div>
+          <div class="qd-desc">D01–D14 hidden forensic clues, distractor traps, and Security+ C1–C5 exam notes.</div>
+        </button>
+        <button class="quick-doc-card" data-open-doc="01-project-design.md" type="button">
+          <div class="qd-tag">DESIGN DOC</div>
+          <div class="qd-title">Project Design &amp; Architecture</div>
+          <div class="qd-desc">Objectives, scope, CIA mechanics, branch state machine, ethics, and 6-week schedule.</div>
+        </button>
+        <button class="quick-doc-card" data-open-doc="03-story-map.md" type="button">
+          <div class="qd-tag">NARRATIVE MAP</div>
+          <div class="qd-title">Story Map &amp; Branch Matrix</div>
+          <div class="qd-desc">Complete 5-day flowchart, B1–B4 downstream mutations, and all 4 ending conditions.</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Markdown Reader Pane (Shown when a .md document is selected) -->
+    <section class="reader-card hidden" id="reader-pane">
+      <div class="reader-bar">
+        <div class="actions">
+          <button class="btn" id="btn-back-overview" type="button">← Overview</button>
+          <span class="reader-path" id="reader-path">Loading...</span>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btn-copy-md" type="button">Copy Raw Markdown</button>
+          <button class="btn" onclick="window.print()" type="button">Print / PDF</button>
+        </div>
+      </div>
+      <article class="md-body" id="md-body"></article>
+    </section>
+  </main>
+
+  <script src="docs-bundle.js"></script>
+  <script>
+    const DOCS = [
+      { file: "07-presentation-script.md", label: "Solo Presentation & Demo Script" },
+      { file: "06-study-cheatsheet.md", label: "Study Cheatsheet & Answer Key" },
+      { file: "01-project-design.md", label: "01 · Project Design & Proposal" },
+      { file: "02-scenarios-and-decision-key.md", label: "02 · 14 Scenarios & Decision Key" },
+      { file: "03-story-map.md", label: "03 · Story Map & Branch Matrix" },
+      { file: "04-guides-and-playtesting.md", label: "04 · Guides & Playtesting Kit" },
+      { file: "05-project-paper-and-slides.md", label: "05 · Project Paper & Slide Guide" },
+      { file: "proposal.md", label: "Original Extracted Proposal PDF" }
+    ];
+
+    let currentRaw = "";
+    let currentFile = DOCS[0].file;
+
+    function esc(s) {
+      return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function inlineFmt(s) {
+      return esc(s)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    }
+
+    // Lightweight clean offline Markdown renderer (headings, tables, lists, blockquotes, code blocks)
+    function renderMarkdown(md) {
+      const lines = md.replace(/\r\n/g, "\n").split("\n");
+      let html = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+
+        // Fenced code block
+        if (line.trim().startsWith("```")) {
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith("```")) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++;
+          html.push(`<pre><code>${esc(codeLines.join("\n"))}</code></pre>`);
+          continue;
+        }
+
+        // Horizontal rule
+        if (/^\s*---+\s*$/.test(line)) {
+          html.push("<hr />");
+          i++;
+          continue;
+        }
+
+        // Headings
+        const hMatch = line.match(/^(#{1,3})\s+(.*)$/);
+        if (hMatch) {
+          const lvl = hMatch[1].length;
+          html.push(`<h${lvl}>${inlineFmt(hMatch[2])}</h${lvl}>`);
+          i++;
+          continue;
+        }
+
+        // Blockquote (handles multi-paragraph > blank lines cleanly)
+        if (line.trim().startsWith(">")) {
+          const qLines = [];
+          while (i < lines.length && lines[i].trim().startsWith(">")) {
+            const cleaned = lines[i].trim().replace(/^>\s?/, "");
+            qLines.push(cleaned ? inlineFmt(cleaned) : "");
+            i++;
+          }
+          html.push(`<blockquote>${qLines.join("<br />")}</blockquote>`);
+          continue;
+        }
+
+        // Markdown Table
+        if (line.trim().startsWith("|") && i + 1 < lines.length && /^\|[\s:-]+\|/.test(lines[i + 1].trim())) {
+          const parseRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => inlineFmt(c.trim()));
+          const headers = parseRow(line);
+          i += 2; // skip header & separator
+          let rowsHtml = "";
+          while (i < lines.length && lines[i].trim().startsWith("|")) {
+            const cells = parseRow(lines[i]);
+            rowsHtml += `<tr>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+            i++;
+          }
+          html.push(`<table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rowsHtml}</tbody></table>`);
+          continue;
+        }
+
+        // Unordered list
+        if (/^\s*[-*]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+            items.push(`<li>${inlineFmt(lines[i].replace(/^\s*[-*]\s+/, ""))}</li>`);
+            i++;
+          }
+          html.push(`<ul>${items.join("")}</ul>`);
+          continue;
+        }
+
+        // Ordered list
+        if (/^\s*\d+\.\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            items.push(`<li>${inlineFmt(lines[i].replace(/^\s*\d+\.\s+/, ""))}</li>`);
+            i++;
+          }
+          html.push(`<ol>${items.join("")}</ol>`);
+          continue;
+        }
+
+        // Blank line
+        if (!line.trim()) {
+          i++;
+          continue;
+        }
+
+        // Paragraph
+        const pLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !lines[i].trim().startsWith("```") &&
+          !lines[i].trim().startsWith("#") &&
+          !lines[i].trim().startsWith(">") &&
+          !lines[i].trim().startsWith("|") &&
+          !/^\s*[-*]\s+/.test(lines[i]) &&
+          !/^\s*\d+\.\s+/.test(lines[i]) &&
+          !/^\s*---+\s*$/.test(lines[i])
+        ) {
+          pLines.push(inlineFmt(lines[i]));
+          i++;
+        }
+        html.push(`<p>${pLines.join(" ")}</p>`);
+      }
+
+      return html.join("\n");
+    }
+
+    function showHome() {
+      document.getElementById("hero-pane").classList.remove("hidden");
+      document.getElementById("reader-pane").classList.add("hidden");
+      document.getElementById("btn-hub-home").classList.add("active");
+      document.querySelectorAll(".doc-btn").forEach((b) => b.classList.remove("active"));
+      if (window.location.hash) {
+        history.replaceState(null, "", window.location.pathname);
+      }
+    }
+
+    async function loadDoc(file) {
+      currentFile = file;
+      document.getElementById("hero-pane").classList.add("hidden");
+      document.getElementById("reader-pane").classList.remove("hidden");
+      document.getElementById("btn-hub-home").classList.remove("active");
+      document.querySelectorAll(".doc-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.file === file);
+      });
+      document.getElementById("reader-path").textContent = file;
+      const body = document.getElementById("md-body");
+      body.innerHTML = "<p>Loading document...</p>";
+      try {
+        if (window.location.protocol === "file:" && window.EMBEDDED_DOCS && window.EMBEDDED_DOCS[file]) {
+          currentRaw = window.EMBEDDED_DOCS[file];
+        } else {
+          const res = await fetch(file + "?t=" + Date.now());
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          currentRaw = await res.text();
+        }
+        body.innerHTML = renderMarkdown(currentRaw);
+        window.location.hash = encodeURIComponent(file);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        if (window.EMBEDDED_DOCS && window.EMBEDDED_DOCS[file]) {
+          currentRaw = window.EMBEDDED_DOCS[file];
+          body.innerHTML = renderMarkdown(currentRaw);
+        } else {
+          body.innerHTML = `<p>Unable to load <code>${esc(file)}</code>.</p>`;
+        }
+      }
+    }
+
+    // Build sidebar buttons
+    const docList = document.getElementById("doc-list");
+    DOCS.forEach((d) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "doc-btn";
+      btn.dataset.file = d.file;
+      btn.innerHTML = `<span class="doc-name">${d.label}</span><span class="doc-file">${d.file}</span>`;
+      btn.addEventListener("click", () => loadDoc(d.file));
+      docList.appendChild(btn);
+    });
+
+    // Collapsible Readable Project Docs toggle (persisted)
+    const toggleBtn = document.getElementById("btn-toggle-docs");
+    const chevronEl = document.getElementById("docs-chevron");
+    document.getElementById("docs-count").textContent = String(DOCS.length);
+    function setDocsCollapsed(collapsed) {
+      docList.classList.toggle("collapsed", collapsed);
+      toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+      chevronEl.textContent = collapsed ? "▸" : "▾";
+      try { localStorage.setItem("mepwe_hub_docs_collapsed", String(collapsed)); } catch (e) {}
+    }
+    try {
+      if (localStorage.getItem("mepwe_hub_docs_collapsed") === "true") setDocsCollapsed(true);
+    } catch (e) {}
+    toggleBtn.addEventListener("click", () => {
+      setDocsCollapsed(!docList.classList.contains("collapsed"));
+    });
+
+    // Copy raw markdown
+    document.getElementById("btn-copy-md").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentRaw);
+        const btn = document.getElementById("btn-copy-md");
+        btn.textContent = "Copied ✓";
+        setTimeout(() => (btn.textContent = "Copy Raw Markdown"), 1500);
+      } catch (e) {}
+    });
+
+    // Theme toggle (shared with prototype theme key!)
+    function applyTheme(t) {
+      const theme = t === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", theme);
+      try { localStorage.setItem("mepwe_ui_theme", theme); } catch (e) {}
+      document.getElementById("btn-theme").textContent = theme === "light" ? "☾ Dark" : "☀ Light";
+    }
+    let saved = "dark";
+    try { saved = localStorage.getItem("mepwe_ui_theme") || "dark"; } catch (e) {}
+    applyTheme(saved);
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    });
+
+    // Home / Overview & Quick Doc Card wiring
+    document.getElementById("btn-hub-home").addEventListener("click", showHome);
+    document.getElementById("btn-back-overview").addEventListener("click", showHome);
+    document.querySelectorAll("[data-open-doc]").forEach((card) => {
+      card.addEventListener("click", () => loadDoc(card.dataset.openDoc));
+    });
+
+    // Load Hero Overview by default unless a specific doc hash is in the URL
+    const hashFile = decodeURIComponent((window.location.hash || "").replace(/^#/, ""));
+    if (DOCS.some((d) => d.file === hashFile)) {
+      loadDoc(hashFile);
+    } else {
+      showHome();
+    }
+  </script>
+</body>
+</html>

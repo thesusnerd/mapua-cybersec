@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentation Deck — Operation Enrollment Shield (Mepwe Institute of Tekinolojia)</title>
+  <style>
+    :root {
+      --bg: #0c0a0b;
+      --surface: #151113;
+      --surface-2: #1d1619;
+      --border: #2f2327;
+      --cardinal: #c8102e;
+      --gold: #f2b705;
+      --emerald: #10b981;
+      --text: #f5f2ed;
+      --muted: #a69c96;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .deck-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 24px;
+      border-top: 3px solid var(--cardinal);
+      border-bottom: 1px solid var(--border);
+      background: #100d0e;
+      font-size: 0.82rem;
+    }
+    .deck-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+    .deck-brand img { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--gold); object-fit: cover; }
+    .deck-nav { display: flex; align-items: center; gap: 10px; }
+    .btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--gold); }
+    .btn-cardinal { background: var(--cardinal); border-color: #e11d48; color: #fff; }
+    .btn-cardinal:hover { background: #a60d26; }
+    .slide-counter { font-family: var(--font-mono); color: var(--gold); font-weight: 700; min-width: 64px; text-align: center; }
+
+    .stage {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+    .slide {
+      display: none;
+      width: min(1080px, 100%);
+      min-height: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--cardinal);
+      border-radius: 12px;
+      padding: 40px 48px;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .slide.active { display: flex; }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0 0 14px; font-size: clamp(2rem, 3.8vw, 3rem); line-height: 1.12; letter-spacing: -0.025em; }
+    h2 { margin: 0 0 18px; font-size: clamp(1.5rem, 2.5vw, 2.05rem); letter-spacing: -0.02em; }
+    p.lead { font-size: 1.08rem; color: #d6cfc9; max-width: 66ch; margin: 0 0 22px; line-height: 1.55; }
+
+    .title-row { display: flex; align-items: center; gap: 24px; margin-bottom: 18px; }
+    .hero-crest { width: 92px; height: 92px; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 0 0 4px rgba(200,16,46,0.35); object-fit: cover; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 10px; }
+    .tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .tile-title { font-weight: 700; font-size: 0.96rem; color: var(--gold); margin-bottom: 6px; }
+    .tile p, .tile li { font-size: 0.88rem; color: #cfc7c1; line-height: 1.5; margin: 0; }
+    .tile ul { padding-left: 18px; margin: 0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 9px 11px; text-align: left; }
+    th { background: #211619; color: var(--gold); font-family: var(--font-mono); font-size: 0.78rem; }
+    td { color: #e2dcd7; }
+
+    .pill-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(242, 183, 5, 0.12);
+      border: 1px solid rgba(242, 183, 5, 0.35);
+      color: var(--gold);
+    }
+
+    .demo-steps {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 14px 0 22px;
+    }
+    .demo-step {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+    }
+    .demo-step strong { color: var(--gold); font-family: var(--font-mono); }
+
+    .progress-bar { height: 3px; background: var(--surface-2); }
+    .progress-fill { height: 100%; background: var(--gold); transition: width 0.2s ease; }
+  </style>
+</head>
+<body>
+  <header class="deck-bar">
+    <div class="deck-brand">
+      <img src="../prototype/assets/mepwe-logo.jpg" alt="Mepwe Logo" />
+      <span>Mepwe Institute of Tekinolojia · Operation Enrollment Shield</span>
+    </div>
+    <div class="deck-nav">
+      <a class="btn" href="../index.html">← Project Hub</a>
+      <button class="btn" id="btn-prev" type="button">← Prev</button>
+      <span class="slide-counter" id="slide-counter">1 / 10</span>
+      <button class="btn" id="btn-next" type="button">Next →</button>
+      <a class="btn btn-cardinal" href="../prototype/index.html">Launch Live 3D Game →</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- SLIDE 1 -->
+    <section class="slide active">
+      <div class="title-row">
+        <img class="hero-crest" src="../prototype/assets/mepwe-logo.jpg" alt="Mepwe Crest" />
+        <div>
+          <div class="kicker">Option 03 · Cyber Choices (Branching Cybersecurity Simulation)</div>
+          <h1>Operation Enrollment Shield</h1>
+        </div>
+      </div>
+      <p class="lead">
+        An interactive 3D branching cybersecurity simulation set at fictional <strong>Mepwe Institute of Tekinolojia (MIT)</strong>,
+        grounded in <strong>CompTIA Security+ Chapters 1–5</strong>.
+      </p>
+      <div class="pill-row">
+        <span class="pill">Solo Project</span>
+        <span class="pill">14 Hard-Mode Decisions</span>
+        <span class="pill">4 Stateful Branches (B1–B4)</span>
+        <span class="pill">4 Distinct Endings</span>
+        <span class="pill">Three.js 3D SOC + 46-Term Glossary</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <div class="kicker">02 · Problem &amp; Educational Goal</div>
+      <h2>Why a Branching Simulation Instead of Static Quizzes?</h2>
+      <p class="lead">
+        Lectures teach CIA Triad, phishing indicators, SHA-256 hashing, PKI certificates, and EDR isolation in separate silos—but real incidents unfold under operational deadlines with ambiguous raw logs.
+      </p>
+      <div class="grid-3">
+        <div class="tile">
+          <div class="tile-title">Evidence-First Thinking</div>
+          <p>Players inspect raw SMTP headers, SIEM logs, X.509 dumps, SHA-256 hex digests, and EDR process trees with zero answer spoilers.</p>
+        </div>
+        <div class="tile">
+          <div class="tile-title">Realistic Trade-Offs</div>
+          <p>Every choice shifts <strong>Security Integrity</strong>, <strong>Enrollment Continuity</strong>, and <strong>Campus Trust</strong> simultaneously.</p>
+        </div>
+        <div class="tile">
+          <div class="tile-title">Anti-Shortcut Design</div>
+          <p>Verified legitimate requests (<code>D02</code>, <code>D06</code>) are mixed with attacks—blindly blocking everything fails Ending A.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <div class="kicker">03 · Setting &amp; Player Objective</div>
+      <h2>Defending Mepwe Institute of Tekinolojia</h2>
+      <div class="grid-2">
+        <div class="tile">
+          <div class="tile-title">The Mission</div>
+          <ul>
+            <li><strong>Organization:</strong> Mepwe Institute of Tekinolojia (MIT — fictional).</li>
+            <li><strong>Role:</strong> Junior Security Operations Analyst on duty.</li>
+            <li><strong>Timeline:</strong> 5-Day Online Enrollment Week (Monday–Friday) for 6,500 Cardinals.</li>
+            <li><strong>Objective:</strong> Complete enrollment safely without exposing PII, tampering rosters, or triggering a ransomware lockdown.</li>
+          </ul>
+        </div>
+        <div class="tile">
+          <div class="tile-title">3D Campus Network Zones (Three.js)</div>
+          <ul>
+            <li><strong>Edge &amp; Staging:</strong> Perimeter firewall, WAF &amp; port <code>8443</code>.</li>
+            <li><strong>Dean &amp; Admin:</strong> Executive offices, IAM policy &amp; helpdesk.</li>
+            <li><strong>Registrar Core DB:</strong> 6,500 student &amp; tuition records.</li>
+            <li><strong>Union Wi-Fi / Pay:</strong> Wireless &amp; tuition payment gateway.</li>
+            <li><strong>Cashier Endpoints:</strong> VLAN 20 workstations (EDR monitored).</li>
+            <li><strong>Offline Vault:</strong> Air-gapped immutable AES-256 backups.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <div class="kicker">04 · Curriculum Alignment</div>
+      <h2>CompTIA Security+ Chapters 1–5 Integration</h2>
+      <table>
+        <thead>
+          <tr><th>Chapter</th><th>Decision Nodes</th><th>Technical Concepts &amp; Traps Tested</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>C1: InfoSec Foundations</strong></td><td>D01, D02, D03, D12, D14</td><td>CIA Triad balance, time-bound Least Privilege, Non-Repudiation, Risk Management, NIST 800-61 Lessons Learned</td></tr>
+          <tr><td><strong>C2: Attack Surfaces</strong></td><td>D01, D03, D04, D05, D06</td><td>Lookalike domains, SPF/DKIM/DMARC, Out-of-Band checks, Zero Trust MFA, VPN+WAF+VLAN, BadUSB Baiting</td></tr>
+          <tr><td><strong>C3: Crypto Fundamentals</strong></td><td>D08, D09, D13</td><td>SHA-256 tail-hex integrity &amp; Avalanche Effect, AES-256 + out-of-band key exchange, Argon2id vs. unsalted MD5</td></tr>
+          <tr><td><strong>C4: Advanced Crypto</strong></td><td>D07, D10</td><td>X.509 self-signed Rogue AP MITM, SHA-1 vs. DigiCert TLS 1.3, HSTS, CRL/OCSP key revocation, GPG signatures</td></tr>
+          <tr><td><strong>C5: Endpoint Defenses</strong></td><td>D05, D11, D12, D13, D14</td><td>Macro/PowerShell LotL, <code>vssadmin</code> + <code>schtasks</code>, EDR isolation &amp; RAM volatility, staggered patching, offline backups</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <div class="kicker">05 · Game Mechanics &amp; Hard-Mode Craft</div>
+      <h2>Designed for Genuine Critical Thinking</h2>
+      <div class="grid-3">
+        <div class="tile">
+          <div class="tile-title">No Obvious Answers</div>
+          <p>Optimal choices vary across keys <code>2</code> and <code>3</code>. Distractors use real Security+ misconceptions (e.g., <em>git force-push</em> on leaked keys, <em>AutoRun off</em> vs. BadUSB, <em>10.20.0.0/16</em> MFA bypass).</p>
+        </div>
+        <div class="tile">
+          <div class="tile-title">46-Term Smart Glossary</div>
+          <p>Contextual chips detect acronyms in the current scene (<code>SPF</code>, <code>X.509</code>, <code>vssadmin</code>, <code>CRL</code>) and jump straight to plain-English definitions without leaving the shift.</p>
+        </div>
+        <div class="tile">
+          <div class="tile-title">Built-In Playtest Pipeline</div>
+          <p>Auto-Save (<code>localStorage</code>), live playtime timer, Debrief clarity feedback form, and 1-click <code>.md</code>/<code>.json</code> Playtest Log export.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <div class="kicker">06 · Branching Story Map</div>
+      <h2>4 Stateful Branches (B1–B4) → 4 Distinct Endings</h2>
+      <table>
+        <thead>
+          <tr><th>Branch</th><th>Decision</th><th>If Handled Properly</th><th>If Mishandled (Downstream Mutation)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>B1</strong></td><td>D01 (Day 1)</td><td>Logs attacker IP IOC → correlates D04 &amp; D06</td><td>Spoofed Dean account logs into staging in D04 + targets SRV-REGISTRAR-01 in D11</td></tr>
+          <tr><td><strong>B2</strong></td><td>D04 (Day 2)</td><td>VPN + WAF + VLAN shield protects internal mirror</td><td>Attacker tampers local SQL patch mirror overnight (D08) + lateral SMB access (D11)</td></tr>
+          <tr><td><strong>B3</strong></td><td>D07 (Day 3)</td><td>Rogue AP killed; HSTS + TLS 1.3 protects payments</td><td>Forged receipts hit billing API (D10) → triggers <strong>Ending C (Silent Compromise)</strong></td></tr>
+          <tr><td><strong>B4</strong></td><td>D11 (Day 4)</td><td>EDR isolation preserves RAM; Friday is sync recovery</td><td>Persistence spreads to 2 PCs (D12) → Friday 3 BTC Ransomware Lockout → <strong>Ending D</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="pill-row">
+        <span class="pill">Ending A: Zero-Breach Enrollment</span>
+        <span class="pill">Ending B: Contained Under Pressure</span>
+        <span class="pill">Ending C: Silent Compromise</span>
+        <span class="pill">Ending D: Enrollment Lockdown</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide">
+      <div class="kicker">07 · Live Prototype Walkthrough (5–7 Minutes)</div>
+      <h2>Live Demo Plan — Showing Meaningful Branching</h2>
+      <div class="demo-steps">
+        <div class="demo-step"><strong>0:00 – 1:30 · D01 (B1):</strong> Inspect raw SMTP headers (<code>mepwe-edu.example</code>, <code>spf=softfail</code>), open a Smart Glossary chip, and verify out-of-band (<code>B1_VERIFIED</code>).</div>
+        <div class="demo-step"><strong>1:30 – 3:00 · Live Branch Flip (D04):</strong> Turn on <strong>Presenter Mode</strong>, view D04 with <code>B1_VERIFIED</code>, then flip to <code>B1_COMPROMISED</code> live to show active breach logs &amp; 3D red campus alert!</div>
+        <div class="demo-step"><strong>3:00 – 4:30 · Crypto &amp; Endpoint (D07 &amp; D13):</strong> Show X.509 rogue cert dump on D07, then toggle <code>B4_ISOLATED_CLEAN</code> vs. <code>B4_IGNORED_LIVE</code> on D13 to transform Friday's crisis into a 3 BTC Ransomware Lockout.</div>
+        <div class="demo-step"><strong>4:30 – 6:00 · Story Map &amp; Debrief:</strong> Open the Interactive SVG Story Map, preview Debrief with the <strong>Security+ C1–C5 Radar Chart</strong>, Ending Reason, and Playtest Log export.</div>
+      </div>
+      <div>
+        <a class="btn btn-cardinal" href="../prototype/index.html" style="padding:11px 20px;font-size:0.95rem;">Open Live 3D Prototype Now →</a>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide">
+      <div class="kicker">08 · Evaluation &amp; Playtesting Plan</div>
+      <h2>2-Session Iterative Playtesting Protocol (8+ Testers)</h2>
+      <div class="grid-2">
+        <div class="tile">
+          <div class="tile-title">Methodology</div>
+          <ul>
+            <li><strong>Session 1 (4+ testers on v1):</strong> Measure playtime (target 20–30 min), identify confusing clues, UI friction, and attempted shortcuts.</li>
+            <li><strong>Revisions:</strong> Document &amp; implement >=3 concrete improvements in the Revision Log.</li>
+            <li><strong>Session 2 (4+ new testers on v2):</strong> Validate improved pacing, clarity scores, and Security+ debrief comprehension.</li>
+          </ul>
+        </div>
+        <div class="tile">
+          <div class="tile-title">Automated Verification Completed</div>
+          <ul>
+            <li>Exhaustive <strong>81-state × 14-node</strong> test suite passed (<strong>1,134 evaluations, 0 errors</strong>).</li>
+            <li>Verified all <strong>4 endings (A, B, C, D)</strong> trigger deterministically with explicit reason reporting.</li>
+            <li>Verified live Three.js WebGL rendering, SVG charts, and 46-term Glossary search with zero console errors.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9 -->
+    <section class="slide">
+      <div class="kicker">09 · Ethical Conduct &amp; Scope Control</div>
+      <h2>Safe, Self-Contained &amp; Academically Rigorous</h2>
+      <div class="grid-2">
+        <div class="tile">
+          <div class="tile-title">Ethical Safeguards</div>
+          <ul>
+            <li>100% fictional organization (<strong>Mepwe Institute of Tekinolojia</strong>), characters, and RFC 2606 <code>*.example</code> domains.</li>
+            <li>Informed consent statement provided to every playtester; anonymous Tester IDs (<code>T-01</code>+); voluntary withdrawal anytime.</li>
+            <li>Zero real credentials collected, zero malware executed, zero external systems probed.</li>
+          </ul>
+        </div>
+        <div class="tile">
+          <div class="tile-title">Disciplined Scope</div>
+          <ul>
+            <li>Runs <strong>100% offline</strong> directly from <code>prototype/index.html</code> (locally bundled Three.js + Cardinal crest).</li>
+            <li>Zero server/database/AI bloat—every engineering hour focused on CompTIA Security+ accuracy, raw forensic evidence, and clear UX.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10 -->
+    <section class="slide">
+      <div class="kicker">10 · Conclusion &amp; Q&amp;A</div>
+      <h1>Thank You!</h1>
+      <p class="lead">
+        <strong>Operation Enrollment Shield</strong> bridges CompTIA Security+ theory (Chapters 1–5) and real-world SOC judgment through 3D spatial context, spoiler-free forensic evidence, and meaningful branching consequences.
+      </p>
+      <div class="pill-row">
+        <span class="pill">Ready for Professor Q&amp;A</span>
+        <span class="pill">Full Documentation &amp; Source Included</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:10%;"></div></div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    let idx = 0;
+    function show(n) {
+      idx = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      document.getElementById("slide-counter").textContent = `${idx + 1} / ${slides.length}`;
+      document.getElementById("progress-fill").style.width = `${Math.round(((idx + 1) / slides.length) * 100)}%`;
+    }
+    document.getElementById("btn-prev").addEventListener("click", () => show(idx - 1));
+    document.getElementById("btn-next").addEventListener("click", () => show(idx + 1));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); show(idx + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); show(idx - 1); }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mepwe Institute of Tekinolojia — Operation Enrollment Shield</title>
+  <link rel="stylesheet" href="styles.css?v=7" />
+</head>
+<body>
+  <div id="app">
+    <!-- Minimal Precision Topbar -->
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <img src="assets/mepwe-logo.jpg" alt="Mepwe Institute of Tekinolojia Logo" class="brand-logo" />
+        <div class="brand-copy">
+          <div class="brand-title">Mepwe Institute of Tekinolojia</div>
+          <div class="brand-sub">Operation Enrollment Shield · CompTIA Security+ (C1–C5)</div>
+        </div>
+      </div>
+
+      <div class="topbar-meta" id="topbar-progress">
+        <span class="mono-tag" id="hud-day">DAY 01 · MON</span>
+        <span class="mono-sep">/</span>
+        <span class="mono-tag muted" id="hud-time">08:15</span>
+        <span class="mono-sep">/</span>
+        <span class="mono-tag" id="hud-counter">D01 (1/14)</span>
+      </div>
+
+      <div class="topbar-actions">
+        <a class="btn btn-subtle" href="../index.html" style="text-decoration:none;" title="Return to Mepwe Project Hub">← Project Hub</a>
+        <div class="timer-pill" id="timer-pill" title="Active Playtime (excluding debrief)">
+          <span class="dot"></span>
+          <span id="timer-display">00:00</span>
+        </div>
+        <button class="btn btn-subtle" id="btn-instructions" type="button">How to Play</button>
+        <button class="btn btn-subtle" id="btn-glossary" type="button">Glossary</button>
+        <button class="btn btn-subtle" id="btn-story-map" type="button">Story Map</button>
+        <button class="btn btn-subtle" id="btn-sound" type="button" title="Toggle Web Audio Sound Effects">SFX: <span id="sound-state">ON</span></button>
+        <button class="btn btn-subtle" id="btn-theme" type="button" title="Switch Dark / Light Theme">☀ Light</button>
+        <button class="btn btn-subtle" id="btn-presenter" type="button" title="Toggle Presenter / Demo Bar">
+          Presenter: <span id="presenter-state">OFF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Presenter Demo Bar (Hidden unless Presenter Mode is ON) -->
+    <div class="presenter-bar hidden" id="presenter-bar">
+      <div class="presenter-bar-inner">
+        <span class="presenter-tag">DEMO CONTROLS</span>
+        <label class="presenter-field">
+          Node
+          <select id="presenter-node-select"></select>
+        </label>
+        <label class="presenter-field">
+          B1
+          <select id="presenter-b1">
+            <option value="">Unset</option>
+            <option value="B1_VERIFIED">B1_VERIFIED</option>
+            <option value="B1_COMPROMISED">B1_COMPROMISED</option>
+            <option value="B1_DELAYED">B1_DELAYED</option>
+          </select>
+        </label>
+        <label class="presenter-field">
+          B2
+          <select id="presenter-b2">
+            <option value="">Unset</option>
+            <option value="B2_HARDENED">B2_HARDENED</option>
+            <option value="B2_IPBLOCK_ONLY">B2_IPBLOCK_ONLY</option>
+            <option value="B2_LEFT_OPEN">B2_LEFT_OPEN</option>
+          </select>
+        </label>
+        <label class="presenter-field">
+          B3
+          <select id="presenter-b3">
+            <option value="">Unset</option>
+            <option value="B3_MITM_STOPPED">B3_MITM_STOPPED</option>
+            <option value="B3_CERT_BYPASSED">B3_CERT_BYPASSED</option>
+            <option value="B3_ROLLBACK_BLIND">B3_ROLLBACK_BLIND</option>
+          </select>
+        </label>
+        <label class="presenter-field">
+          B4
+          <select id="presenter-b4">
+            <option value="">Unset</option>
+            <option value="B4_ISOLATED_CLEAN">B4_ISOLATED_CLEAN</option>
+            <option value="B4_REBOOTED_SPREAD">B4_REBOOTED_SPREAD</option>
+            <option value="B4_IGNORED_LIVE">B4_IGNORED_LIVE</option>
+          </select>
+        </label>
+        <button class="btn btn-sm btn-primary" id="btn-presenter-apply" type="button">Apply &amp; Jump</button>
+        <button class="btn btn-sm btn-subtle" id="btn-presenter-debrief" type="button">Debrief</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: MISSION BRIEFING / TITLE SCREEN -->
+    <main class="screen" id="screen-title">
+      <section class="briefing-shell">
+        <div class="briefing-header">
+          <div class="briefing-brand-row">
+            <img src="assets/mepwe-logo.jpg" alt="Mepwe Institute of Tekinolojia Crest" class="briefing-logo" />
+            <div>
+              <div class="kicker">MEPWE INSTITUTE OF TEKINOLOJIA · SECURITY OPERATIONS DESK</div>
+              <h1 class="briefing-title">Operation Enrollment Shield</h1>
+            </div>
+          </div>
+          <p class="briefing-lead">
+            You are the Junior Security Operations Analyst on duty at <strong>Mepwe Institute of Tekinolojia (MIT)</strong> for <strong>5-Day Online Enrollment Week</strong>.
+            Six thousand five hundred Cardinals rely on your decisions to keep registration online while stopping phishing,
+            exposed servers, rogue Wi-Fi MITM certificates, and endpoint ransomware.
+          </p>
+        </div>
+
+        <div class="briefing-steps">
+          <div class="b-step">
+            <span class="b-step-idx">01</span>
+            <div>
+              <div class="b-step-title">Monitor the 3D Campus Topology</div>
+              <p>Track active incidents and defenses across Mepwe's 6 network zones in 3D. Drag to orbit or click any building to inspect its role.</p>
+            </div>
+          </div>
+          <div class="b-step">
+            <span class="b-step-idx">02</span>
+            <div>
+              <div class="b-step-title">Verify Technical Evidence</div>
+              <p>Inspect email headers, SIEM logs, X.509 certificates, SHA-256 digests, and EDR process trees before choosing. Legitimate tickets are mixed with real attacks.</p>
+            </div>
+          </div>
+          <div class="b-step">
+            <span class="b-step-idx">03</span>
+            <div>
+              <div class="b-step-title">Balance the CIA Triad</div>
+              <p>Every decision shifts <strong>Security</strong>, <strong>Continuity</strong>, and <strong>Trust</strong>. Four major branches (<code>B1–B4</code>) alter later events and determine 1 of 4 endings.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="briefing-footer">
+          <div class="tester-inline">
+            <label for="tester-id-input">Tester ID (optional)</label>
+            <input id="tester-id-input" type="text" placeholder="T-01" maxlength="24" />
+          </div>
+          <div class="briefing-cta">
+            <button class="btn btn-primary btn-lg" id="btn-start-game" type="button">Begin Monday Shift →</button>
+            <button class="btn btn-gold btn-lg hidden" id="btn-resume-game" type="button">Resume Saved Shift</button>
+            <button class="btn btn-subtle btn-lg" id="btn-title-instructions" type="button">Rules &amp; Controls</button>
+          </div>
+        </div>
+
+        <div class="briefing-meta-row">
+          <span>14 Decisions</span>
+          <span>·</span>
+          <span>4 State-Changing Branches</span>
+          <span>·</span>
+          <span>4 Distinct Endings</span>
+          <span>·</span>
+          <span>20–30 Min Playtime</span>
+          <span>·</span>
+          <span>100% Fictional Simulation (<code>*.example</code>)</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: TACTICAL 2-COLUMN SOC WORKSPACE -->
+    <main class="screen hidden" id="screen-game">
+      <!-- Dismissible First-Turn Hint -->
+      <div class="guide-strip" id="guide-banner">
+        <span><strong>Tip:</strong> Inspect all Evidence tabs on the right before choosing · Keys <code>1</code> <code>2</code> <code>3</code> select options, <code>Enter</code> advances · Click any 3D building to inspect.</span>
+        <button class="btn-text" id="btn-dismiss-guide" type="button">Dismiss</button>
+      </div>
+
+      <!-- Thin Progress Rule -->
+      <div class="progress-rail">
+        <div class="progress-rail-fill" id="progress-fill" style="width: 7%;"></div>
+      </div>
+
+      <div class="soc-grid">
+        <!-- LEFT COLUMN: 3D Campus Viewport + Active Incident & Choices -->
+        <div class="soc-main">
+          <!-- 3D Campus Stage -->
+          <section class="card card-classified card-map campus-card">
+            <div class="card-class-bar">
+              <span class="class-badge class-map">MAP · 3D TOPOLOGY</span>
+              <span class="campus-caption" id="campus-caption">D01 · Monitoring Mepwe Network</span>
+              <div class="campus-actions">
+                <span class="micro-hint">Drag · Scroll · Click</span>
+                <button class="btn btn-sm btn-subtle" id="btn-expand-cam" type="button">Expand 3D</button>
+                <button class="btn btn-sm btn-subtle" id="btn-reset-cam" type="button">Reset</button>
+              </div>
+            </div>
+            <div class="campus-stage">
+              <div id="campus-3d-canvas" class="campus-canvas"></div>
+              <div id="campus-labels" class="campus-labels"></div>
+              <div id="campus-inspect" class="campus-inspect hidden"></div>
+            </div>
+          </section>
+
+          <!-- Active Incident Briefing & Decisions -->
+          <section class="card card-classified card-incident scenario-card">
+            <div class="card-class-bar" style="margin-bottom:10px;">
+              <span class="class-badge class-incident" id="card-incident-badge">DECISION · INCIDENT</span>
+              <div class="scene-meta-row" style="margin:0;">
+                <span class="tag tag-accent" id="scene-chapter">Security+ C1 · C2</span>
+                <span class="tag tag-branch hidden" id="scene-branch-tag">BRANCH B1</span>
+                <span class="tag tag-warn hidden" id="scene-hint-tag">VERIFY EVIDENCE</span>
+              </div>
+            </div>
+
+            <h2 class="scene-title" id="scene-title">Scene Title</h2>
+            <p class="scene-narrative" id="scene-narrative"></p>
+
+            <!-- Dynamic Branch Callback -->
+            <div class="callback-box hidden" id="callback-box">
+              <div class="callback-title" id="callback-title">EARLIER BRANCH CONSEQUENCE</div>
+              <p id="callback-text"></p>
+            </div>
+
+            <!-- Choices -->
+            <div class="choices-wrap" id="choices-section">
+              <div class="choices-kicker-row">
+                <div class="kicker" style="margin:0;">SELECT RESPONSE</div>
+                <span class="unread-hint hidden" id="unread-evidence-hint">1 unread evidence tab</span>
+              </div>
+              <div class="choices-list" id="choices-list"></div>
+            </div>
+
+            <!-- Outcome Feedback -->
+            <div class="outcome-box hidden" id="outcome-box">
+              <div class="outcome-header">
+                <span class="outcome-badge" id="outcome-badge">OUTCOME</span>
+                <div class="delta-row" id="outcome-deltas"></div>
+              </div>
+              <p class="outcome-summary" id="outcome-summary"></p>
+              <div class="outcome-impact hidden" id="outcome-branch-impact"></div>
+              <div class="outcome-concept">
+                <strong>Security+ Concept:</strong> <span id="outcome-concept-text"></span>
+              </div>
+              <div class="outcome-actions">
+                <button class="btn btn-primary" id="btn-next-scene" type="button">Continue →</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- RIGHT COLUMN: Telemetry (Gauges + Trajectory + Flags) + Forensic Evidence Inspector -->
+        <aside class="soc-side">
+          <!-- Telemetry Card -->
+          <section class="card card-classified card-telemetry telemetry-card">
+            <div class="card-class-bar" style="margin-bottom:10px;">
+              <span class="class-badge class-telemetry">TELEMETRY · CIA TRIAD</span>
+              <div class="traj-legend">
+                <span class="leg-item"><i class="leg-dot sec"></i>SEC</span>
+                <span class="leg-item"><i class="leg-dot cont"></i>CONT</span>
+                <span class="leg-item"><i class="leg-dot trust"></i>TRUST</span>
+              </div>
+            </div>
+            <!-- Live Posture Status / Strained Alert Banner -->
+            <div class="posture-banner optimal" id="posture-banner">
+              <span class="posture-dot"></span>
+              <span id="posture-text">ALL CIA METRICS OPTIMAL (75+ across Security, Continuity, Trust)</span>
+            </div>
+            <div class="gauges-grid" id="gauges-container"></div>
+            <div class="trajectory-wrap" id="trajectory-container"></div>
+            <div class="flags-list" id="flags-list">
+              <span class="flag-chip neutral">No branch flags triggered yet</span>
+            </div>
+          </section>
+
+          <!-- Forensic Evidence Inspector -->
+          <section class="card card-classified card-forensics evidence-card">
+            <div class="card-class-bar" style="margin-bottom:10px;">
+              <span class="class-badge class-forensics">FORENSICS · RAW ARTIFACTS</span>
+              <span class="evidence-count" id="evidence-count">1/2 Reviewed</span>
+            </div>
+            <div class="evidence-tabs" id="evidence-tabs"></div>
+            <div class="evidence-viewer" id="evidence-viewer"></div>
+            <div class="smart-terms hidden" id="smart-terms-bar">
+              <span class="smart-terms-label">Terms in this scene:</span>
+              <div class="smart-terms-list" id="smart-terms-list"></div>
+            </div>
+            <div class="evidence-footer">
+              <span>Spot an unfamiliar acronym or protocol?</span>
+              <button class="btn-link" id="btn-evidence-glossary" type="button">Open Cybersecurity Glossary →</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <!-- SCREEN 3: DEBRIEF & SECURITY+ REPORT -->
+    <main class="screen hidden" id="screen-debrief">
+      <section class="card debrief-hero" id="debrief-hero">
+        <div class="debrief-brand-row">
+          <img src="assets/mepwe-logo.jpg" alt="Mepwe Institute of Tekinolojia Crest" class="debrief-logo" />
+          <div>
+            <div class="ending-tag" id="debrief-ending-tag">ENDING A</div>
+            <h1 class="ending-title" id="debrief-ending-title">Zero-Breach Enrollment</h1>
+          </div>
+        </div>
+        <p class="ending-summary" id="debrief-ending-summary"></p>
+        <div class="ending-reason" id="debrief-ending-reason"></div>
+
+        <div class="debrief-stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Security Integrity</div>
+            <div class="stat-value" id="debrief-sec">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Enrollment Continuity</div>
+            <div class="stat-value" id="debrief-cont">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Campus Trust</div>
+            <div class="stat-value" id="debrief-trust">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Active Playtime</div>
+            <div class="stat-value" id="debrief-time">00:00</div>
+          </div>
+        </div>
+
+        <!-- Optional Playtester Feedback Form (Embedded into Exported Logs) -->
+        <div class="feedback-panel">
+          <div class="kicker" style="margin-bottom:8px;">PLAYTESTER FEEDBACK (AUTO-INCLUDED IN EXPORTED LOG)</div>
+          <div class="feedback-grid">
+            <label class="fb-field">
+              <span>Post-Debrief Clarity (1–5)</span>
+              <select id="fb-clarity">
+                <option value="">Select rating...</option>
+                <option value="5">5 — Very Clear &amp; Educational</option>
+                <option value="4">4 — Mostly Clear</option>
+                <option value="3">3 — Somewhat Clear</option>
+                <option value="2">2 — Confusing in Places</option>
+                <option value="1">1 — Hard to Follow</option>
+              </select>
+            </label>
+            <label class="fb-field">
+              <span>Trickiest / Most Confusing Node</span>
+              <select id="fb-tricky">
+                <option value="None">None / All Clear</option>
+              </select>
+            </label>
+            <label class="fb-field fb-wide">
+              <span>Comments (confusing rules, UI issues, or shortcuts tried)</span>
+              <input id="fb-notes" type="text" placeholder="Optional brief feedback for the revision log..." maxlength="280" />
+            </label>
+          </div>
+        </div>
+
+        <div class="debrief-actions">
+          <button class="btn btn-primary" id="btn-replay" type="button">Play Again</button>
+          <button class="btn btn-subtle" id="btn-export-md" type="button">Export Playtest Log (.md)</button>
+          <button class="btn btn-subtle" id="btn-export-json" type="button">Export JSON</button>
+          <button class="btn btn-subtle" id="btn-debrief-storymap" type="button">Open Story Map</button>
+        </div>
+      </section>
+
+      <section class="debrief-viz-grid">
+        <div class="card">
+          <div class="kicker">COMPTIA SECURITY+ RADAR (C1–C5)</div>
+          <h2 class="section-heading">Chapter Mastery Profile</h2>
+          <div id="debrief-radar" class="radar-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="kicker">5-DAY METRIC TIMELINE</div>
+          <h2 class="section-heading">Security, Continuity &amp; Trust Trajectory</h2>
+          <div id="debrief-trajectory"></div>
+          <div class="traj-legend" style="margin-top:10px;">
+            <span class="leg-item"><i class="leg-dot sec"></i>Security Integrity</span>
+            <span class="leg-item"><i class="leg-dot cont"></i>Enrollment Continuity</span>
+            <span class="leg-item"><i class="leg-dot trust"></i>Campus Trust</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card debrief-section">
+        <div class="kicker">COMPTIA SECURITY+ CHAPTER BREAKDOWN</div>
+        <h2 class="section-heading">Performance Across Chapters 1–5</h2>
+        <div class="chapter-grid" id="debrief-chapters"></div>
+      </section>
+
+      <section class="card debrief-section">
+        <div class="kicker">BRANCHING CONSEQUENCE SUMMARY</div>
+        <h2 class="section-heading">How Branches B1–B4 Shaped the Week</h2>
+        <div class="branch-recap-grid" id="debrief-branches"></div>
+      </section>
+
+      <section class="card debrief-section">
+        <div class="kicker">DECISION KEY &amp; AUDIT TRAIL</div>
+        <h2 class="section-heading">Complete Playthrough Log</h2>
+        <div class="audit-list" id="debrief-audit"></div>
+      </section>
+    </main>
+
+    <!-- MODAL: RULES & CONTROLS -->
+    <div class="modal-backdrop hidden" id="modal-instructions" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>How to Play — Operation Enrollment Shield</h3>
+          <button class="btn-icon" data-close="modal-instructions" type="button">✕</button>
+        </div>
+        <div class="modal-body">
+          <ol class="instruction-list">
+            <li><strong>Inspect the 3D Campus Map:</strong> Six 3D zones represent Mepwe Institute of Tekinolojia's network. Drag to orbit, or click any building to inspect its role and live posture.</li>
+            <li><strong>Read Every Evidence Tab:</strong> Examine email headers, SIEM logs, X.509 certificates, SHA-256 hashes, and EDR process trees on the right panel. Red/amber values highlight anomalies; green values confirm authenticity.</li>
+            <li><strong>Balance the CIA Triad:</strong> Protect <strong>Security Integrity</strong>, <strong>Enrollment Continuity</strong>, and <strong>Campus Trust</strong>. Legitimate requests (<code>D02</code>, verified portal in <code>D06</code>) are mixed with real attacks—blind blocking hurts Continuity and Trust.</li>
+            <li><strong>Experience Real Branching:</strong> Major branches (<code>D01</code>, <code>D04</code>, <code>D07</code>, <code>D11</code>) mutate later logs, choices, and crises, leading to <strong>4 distinct endings</strong>.</li>
+            <li><strong>Keyboard Shortcuts:</strong> Press <code>1</code>, <code>2</code>, or <code>3</code> to select a response, <code>Enter</code> to advance to the next event, and <code>Esc</code> to close modals.</li>
+          </ol>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" data-close="modal-instructions" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CYBERSECURITY GLOSSARY -->
+    <div class="modal-backdrop hidden" id="modal-glossary" role="dialog" aria-modal="true">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <div>
+            <h3>Cybersecurity Glossary · CompTIA Security+ (C1–C5)</h3>
+            <div class="modal-sub">Search acronyms, protocols, attacks, and defenses encountered during Enrollment Week</div>
+          </div>
+          <button class="btn-icon" data-close="modal-glossary" type="button">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="glossary-controls">
+            <input id="glossary-search" class="glossary-search" type="search" placeholder="Search terms (e.g. SPF, SHA-256, X.509, vssadmin, CRL, Zero Trust)..." />
+            <div class="glossary-filters" id="glossary-filters">
+              <button class="filter-pill active" data-chap="ALL" type="button">All</button>
+              <button class="filter-pill" data-chap="C1" type="button">C1 · InfoSec</button>
+              <button class="filter-pill" data-chap="C2" type="button">C2 · Attack Surfaces</button>
+              <button class="filter-pill" data-chap="C3" type="button">C3 · Crypto Basics</button>
+              <button class="filter-pill" data-chap="C4" type="button">C4 · Advanced Crypto</button>
+              <button class="filter-pill" data-chap="C5" type="button">C5 · Endpoints</button>
+            </div>
+          </div>
+          <div class="glossary-count" id="glossary-count"></div>
+          <div class="glossary-grid" id="glossary-grid"></div>
+        </div>
+        <div class="modal-footer">
+          <span class="modal-tip">Tip: You can open this Glossary anytime during a decision without losing your progress.</span>
+          <button class="btn btn-primary" data-close="modal-glossary" type="button">Back to Shift</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: INTERACTIVE SVG STORY MAP -->
+    <div class="modal-backdrop hidden" id="modal-storymap" role="dialog" aria-modal="true">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <div>
+            <h3>Interactive Story Map &amp; Branching Architecture</h3>
+            <div class="modal-sub">14 Decision Points · 4 State-Changing Branches (B1–B4) · 4 Distinct Endings</div>
+          </div>
+          <button class="btn-icon" data-close="modal-storymap" type="button">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="storymap-legend">
+            <span class="legend-item"><span class="swatch current"></span>Current</span>
+            <span class="legend-item"><span class="swatch visited"></span>Visited</span>
+            <span class="legend-item"><span class="swatch branch"></span>Major Branch (B1–B4)</span>
+            <span class="legend-item"><span class="swatch unvisited"></span>Upcoming</span>
+          </div>
+          <div id="storymap-container" class="storymap-svg-wrap"></div>
+        </div>
+        <div class="modal-footer">
+          <span class="modal-tip">Tip: Enable <strong>Presenter: ON</strong> in the top bar to jump nodes and toggle B1–B4 live during your demo.</span>
+          <button class="btn btn-primary" data-close="modal-storymap" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="sound.js?v=7"></script>
+  <script src="game-data.js?v=7"></script>
+  <script src="glossary-data.js?v=7"></script>
+  <script src="campus-3d.js?v=7"></script>
+  <script src="charts.js?v=7"></script>
+  <script src="app.js?v=7"></script>
+</body>
+</html>
