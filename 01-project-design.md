@@ -1,5 +1,9 @@
 # Project Design — *Cyber Choices: Operation Enrollment Shield*
 
+**Student Name:** Sherville A. Valdez  
+**Student Number:** 2012103175  
+**Subject & Section:** Cybersecurity 1 (ITS-183-01 EM01)  
+**Professor:** Nathaniel David M. Alcantara  
 **Selected Option:** Option 03 — *Cyber Choices* (Design and Evaluation of a Branching Cybersecurity Simulation Game)  
 **Reference Curriculum:** CompTIA Security+ (Chapters 1–5)  
 **Format:** Programmed Interactive Web Simulation Game (HTML/CSS/JavaScript — runs offline in any modern browser with zero installation)
