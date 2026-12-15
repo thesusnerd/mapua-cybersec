@@ -173,6 +173,82 @@
       color: var(--gold);
     }
 
+    /* Compact 4-Branch -> 4-Ending Visual Stack (Slide 8) */
+    .branch-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .branch-mini {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--cardinal);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .bm-day { font-family: var(--font-mono); font-size: 0.67rem; font-weight: 800; color: #fda4af; margin-bottom: 3px; }
+    .bm-title { font-weight: 700; font-size: 0.82rem; color: var(--text); margin-bottom: 3px; }
+    .bm-desc { font-size: 0.74rem; color: var(--muted); line-height: 1.38; margin: 0; }
+
+    .flow-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 6px 0 10px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+    }
+    .flow-divider::before, .flow-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .endings-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 820px) {
+      .branch-mini-grid, .endings-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .end-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .end-card.a { border-top-color: var(--emerald); }
+    .end-card.b { border-top-color: var(--gold); }
+    .end-card.c { border-top-color: var(--purple); }
+    .end-card.d { border-top-color: var(--crimson); }
+    .end-tag { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 800; letter-spacing: 0.06em; }
+    .end-card.a .end-tag { color: var(--emerald); }
+    .end-card.b .end-tag { color: var(--gold); }
+    .end-card.c .end-tag { color: var(--purple); }
+    .end-card.d .end-tag { color: var(--crimson); }
+    .end-name { font-weight: 750; font-size: 0.88rem; color: var(--text); }
+    .end-story { font-size: 0.75rem; color: #cfc7c1; line-height: 1.4; margin: 0; }
+    .end-req {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
     /* Compact Chapter Strip */
     .chap-list { display: flex; flex-direction: column; gap: 10px; }
     .chap-row {
@@ -520,38 +596,66 @@
       </div>
     </section>
 
-    <!-- SLIDE 8: BRANCHING & SCORING GATE -->
+    <!-- SLIDE 8: BRANCHING & 4 ENDINGS -->
     <section class="slide">
-      <div class="kicker">08 · Story Map &amp; Ending Rules</div>
-      <h2>How Your Choices Shape the Story &amp; Final Ending</h2>
-      <div class="grid-4">
-        <div class="icon-card accent-red">
-          <div class="ic-box red"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
-          <div class="ic-title" style="color:#fda4af;">Day 1 · Fake "Dean" Email</div>
-          <p class="ic-text">Approving hands attackers an admin login for Day 2; verifying by phone logs their IP to catch later lures.</p>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <div class="kicker" style="margin-bottom:4px;">08 · Story Map &amp; 4 Distinct Endings</div>
+          <h2 style="margin:0;">How 4 Branching Choices &amp; CIA Scores Lead to 4 Endings</h2>
         </div>
-        <div class="icon-card accent-red">
-          <div class="ic-box red"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/></svg></div>
-          <div class="ic-title" style="color:#fda4af;">Day 2 · Exposed Server</div>
-          <p class="ic-text">Leaving staging public lets attackers tamper with Day 3's database patch and probe internal servers.</p>
+        <a class="btn btn-cardinal" href="story-map-visual.html">Interactive Story Map &amp; Simulator →</a>
+      </div>
+
+      <div class="branch-mini-grid">
+        <div class="branch-mini">
+          <div class="bm-day">DAY 1 · BRANCH B1</div>
+          <div class="bm-title">Fake "Dean" Email</div>
+          <p class="bm-desc">Approve → attacker login on Day 2. Verify by phone → IOC catches later lures.</p>
         </div>
-        <div class="icon-card accent-red">
-          <div class="ic-box red"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
-          <div class="ic-title" style="color:#fda4af;">Day 3 · Rogue Wi-Fi Alert</div>
-          <p class="ic-text">Trusting the fake Wi-Fi certificate steals student logins and routes the school into <strong>Ending C</strong>.</p>
+        <div class="branch-mini">
+          <div class="bm-day">DAY 2 · BRANCH B2</div>
+          <div class="bm-title">Exposed Staging Server</div>
+          <p class="bm-desc">Leave open → Day 3 SQL patch tampered. Lock behind VPN+WAF → safe.</p>
         </div>
-        <div class="icon-card accent-red">
-          <div class="ic-box red"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-          <div class="ic-title" style="color:#fda4af;">Day 4 · Ransomware Alert</div>
-          <p class="ic-text">Ignoring the Cashier PC alert triggers a Day 5 ransomware lockout and routes into <strong>Ending D</strong>.</p>
+        <div class="branch-mini">
+          <div class="bm-day">DAY 3 · BRANCH B3</div>
+          <div class="bm-title">Rogue Wi-Fi Payment Alert</div>
+          <p class="bm-desc">Trust fake cert → silent login theft (Ending C). Kill rogue AP → protected.</p>
+        </div>
+        <div class="branch-mini">
+          <div class="bm-day">DAY 4 · BRANCH B4</div>
+          <div class="bm-title">Cashier Ransomware Alert</div>
+          <p class="bm-desc">Ignore alert → Day 5 ransomware lockout (Ending D). Isolate host → contained.</p>
         </div>
       </div>
-      <div class="pill-row">
-        <span class="pill" style="border-color:var(--emerald);color:var(--emerald);">Ending A · Zero-Breach (No major breach + High CIA Scores)</span>
-        <span class="pill">Ending B · Under Pressure (Delays / Trade-Offs)</span>
-        <span class="pill" style="border-color:var(--purple);color:var(--purple);">Ending C · Silent Breach (Hidden Data Theft)</span>
-        <span class="pill" style="border-color:var(--crimson);color:var(--crimson);">Ending D · Lockdown (Ransomware / Collapse)</span>
-        <a class="btn btn-cardinal" href="story-map-visual.html" style="margin-left:auto;">Interactive Story Map &amp; Simulator →</a>
+
+      <div class="flow-divider">▼ ALL 14 DECISIONS + BRANCH FLAGS EVALUATE INTO 4 ENDINGS ▼</div>
+
+      <div class="endings-grid">
+        <div class="end-card a">
+          <div class="end-tag">ENDING A · BEST OUTCOME</div>
+          <div class="end-name">Zero-Breach Enrollment</div>
+          <p class="end-story">All 6,500 Cardinals enroll safely on schedule with zero data exposed.</p>
+          <div class="end-req"><strong>How:</strong> No critical breach + SEC &ge; 75, CONT &ge; 60, TRUST &ge; 65</div>
+        </div>
+        <div class="end-card b">
+          <div class="end-tag">ENDING B · TRADE-OFF</div>
+          <div class="end-name">Contained Under Pressure</div>
+          <p class="end-story">No major breach, but delays or overly rigid blocks strained operations.</p>
+          <div class="end-req"><strong>How:</strong> No lockdown/silent breach, but scores below Ending A</div>
+        </div>
+        <div class="end-card c">
+          <div class="end-tag">ENDING C · HIDDEN BREACH</div>
+          <div class="end-name">Silent Compromise</div>
+          <p class="end-story">Portal stayed online, but Monday's audit uncovers stolen student PII.</p>
+          <div class="end-req"><strong>How:</strong> Rogue Wi-Fi cert trusted or unmitigated Day 1 breach</div>
+        </div>
+        <div class="end-card d">
+          <div class="end-tag">ENDING D · CRITICAL FAILURE</div>
+          <div class="end-name">Enrollment Lockdown</div>
+          <p class="end-story">Ransomware or collapsed continuity forces an emergency enrollment freeze.</p>
+          <div class="end-req"><strong>How:</strong> Ignored ransomware alert OR SEC &lt; 40 OR CONT &lt; 30</div>
+        </div>
       </div>
     </section>
 
