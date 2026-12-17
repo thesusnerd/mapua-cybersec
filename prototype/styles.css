@@ -572,52 +572,153 @@ code {
 .callback-title { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; margin-bottom: 3px; }
 .callback-box p { margin: 0; font-size: 0.85rem; color: var(--text); }
 
-.choices-list { display: flex; flex-direction: column; gap: 8px; }
+/* Questionnaire / Decision Section (Unmistakable Interactive Q&A Block) */
+.questionnaire-panel {
+  background: linear-gradient(180deg, rgba(200, 16, 46, 0.08) 0%, rgba(242, 183, 5, 0.04) 100%);
+  border: 1.5px solid rgba(242, 183, 5, 0.42);
+  border-top: 3px solid var(--cardinal);
+  border-radius: 10px;
+  padding: 14px 14px 16px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+}
+
+[data-theme="light"] .questionnaire-panel {
+  background: linear-gradient(180deg, rgba(177, 18, 38, 0.05) 0%, rgba(212, 155, 0, 0.06) 100%);
+  border-color: rgba(177, 18, 38, 0.35);
+  box-shadow: 0 8px 20px rgba(24, 20, 21, 0.08);
+}
+
+.questionnaire-header {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--border-strong);
+}
+
+.class-questionnaire {
+  background: var(--cardinal);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.questionnaire-pill {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 1px solid rgba(242, 183, 5, 0.45);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.questionnaire-prompt {
+  margin: 6px 0 4px;
+  font-size: 0.96rem;
+  font-weight: 750;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.choices-list { display: flex; flex-direction: column; gap: 10px; }
 
 .choice-btn {
   text-align: left;
   width: 100%;
-  background: var(--terminal);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
+  background: rgba(16, 13, 15, 0.92);
+  border: 1.5px solid var(--border-strong);
+  border-left: 4px solid rgba(242, 183, 5, 0.45);
+  border-radius: 8px;
+  padding: 13px 14px;
   color: var(--text);
   cursor: pointer;
-  transition: border-color 0.14s ease, background 0.14s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
   display: flex;
   gap: 12px;
   align-items: flex-start;
 }
 
-.choice-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--surface-2);
+[data-theme="light"] .choice-btn {
+  background: #ffffff;
+  border-color: rgba(24, 20, 21, 0.22);
+  border-left-color: var(--cardinal);
 }
 
-.choice-btn:disabled { opacity: 0.48; cursor: default; }
+.choice-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(242, 183, 5, 0.16);
+}
+
+.choice-btn:disabled { opacity: 0.5; cursor: default; }
 
 .choice-btn.selected {
   border-color: var(--accent);
+  border-left-color: var(--accent);
   background: var(--accent-bg);
+  box-shadow: 0 0 0 2px rgba(242, 183, 5, 0.28);
   opacity: 1;
 }
 
 .choice-letter {
-  flex: 0 0 24px;
-  height: 24px;
-  border-radius: 5px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-strong);
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--accent-bg);
+  border: 1.5px solid rgba(242, 183, 5, 0.55);
   display: grid;
   place-items: center;
   font-family: var(--font-mono);
   font-weight: 800;
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   color: var(--accent);
   margin-top: 1px;
 }
 
-.choice-label { font-weight: 650; font-size: 0.9rem; margin-bottom: 2px; line-height: 1.35; }
+.choice-btn:hover:not(:disabled) .choice-letter,
+.choice-btn.selected .choice-letter {
+  background: var(--accent);
+  color: #140f10;
+  border-color: var(--accent);
+}
+
+.choice-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.choice-radio {
+  flex: 0 0 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  margin-top: 4px;
+  position: relative;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.choice-btn:hover:not(:disabled) .choice-radio {
+  border-color: var(--accent);
+}
+
+.choice-btn.selected .choice-radio {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.choice-btn.selected .choice-radio::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #140f10;
+}
+
+.choice-label { font-weight: 700; font-size: 0.92rem; margin-bottom: 3px; line-height: 1.35; color: var(--text); }
 .choice-desc { font-size: 0.8rem; color: var(--text-muted); }
 
 /* Outcome Box */

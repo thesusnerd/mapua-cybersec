@@ -208,7 +208,6 @@
       startTimer();
       syncPresenterControls();
       showScreen("screen-game");
-      setDrawerOpen(false);
       renderNode();
     } catch (e) {
       resetGame();
@@ -235,7 +234,6 @@
     syncPresenterControls();
     showScreen("screen-game");
     setTrajectoryOpen(false);
-    setDrawerOpen(false);
     renderNode();
   }
 
@@ -588,18 +586,22 @@
     const choices = getChoicesForNode(node);
     const choicesList = $("choices-list");
     choicesList.innerHTML = "";
+    const letters = ["A", "B", "C", "D"];
     choices.forEach((ch, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "choice-btn";
+      btn.setAttribute("role", "radio");
+      btn.setAttribute("aria-checked", "false");
       btn.dataset.choiceId = ch.id;
       btn.dataset.keyIdx = String(idx + 1);
       btn.innerHTML = `
-        <span class="choice-letter">${idx + 1}</span>
-        <div>
+        <span class="choice-letter">${letters[idx] || (idx + 1)}</span>
+        <div class="choice-body">
           <div class="choice-label">${escapeHtml(ch.label)}</div>
           <div class="choice-desc">${escapeHtml(ch.desc)}</div>
         </div>
+        <span class="choice-radio" aria-hidden="true"></span>
       `;
       btn.addEventListener("click", () => handleChoice(node, ch));
       choicesList.appendChild(btn);
@@ -607,6 +609,12 @@
 
     $("outcome-box").classList.add("hidden");
     renderInvestigation(node);
+
+    // Show the active incident drawer right away and focus the alerting 3D tower
+    setDrawerOpen(true);
+    if (campus3D && node.towerId) {
+      campus3D.focusZone(node.towerId, true);
+    }
 
     const drawerScroll = $("drawer-scroll");
     if (drawerScroll) drawerScroll.scrollTop = 0;
@@ -619,7 +627,10 @@
 
     document.querySelectorAll(".choice-btn").forEach((b) => {
       b.disabled = true;
-      if (b.dataset.choiceId === choice.id) b.classList.add("selected");
+      if (b.dataset.choiceId === choice.id) {
+        b.classList.add("selected");
+        b.setAttribute("aria-checked", "true");
+      }
     });
 
     state.metrics.security = clamp(state.metrics.security + choice.deltas.security);

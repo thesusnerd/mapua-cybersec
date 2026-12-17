@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mepwe Institute of Tekinolojia — Operation Enrollment Shield</title>
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <div id="app">
@@ -281,13 +281,17 @@
               </div>
             </section>
 
-            <!-- STEP 2: MAKE YOUR OPTIMAL DECISION -->
-            <section class="drawer-section drawer-decision" id="choices-section">
-              <div class="drawer-sec-head">
-                <span class="class-badge class-map">STEP 2 · MAKE YOUR OPTIMAL DECISION</span>
+            <!-- STEP 2: INCIDENT QUESTIONNAIRE / DECISION -->
+            <section class="drawer-section drawer-decision questionnaire-panel" id="choices-section" aria-label="Incident Decision Questionnaire">
+              <div class="questionnaire-header">
+                <div class="drawer-sec-head" style="margin-bottom:4px;">
+                  <span class="class-badge class-questionnaire">QUESTIONNAIRE · STEP 2</span>
+                  <span class="questionnaire-pill">SELECT 1 OF 3</span>
+                </div>
+                <h3 class="questionnaire-prompt" id="questionnaire-prompt">What is your optimal SOC response to this incident?</h3>
                 <span class="unread-hint hidden" id="unread-evidence-hint">2 logical checks remaining — inspect evidence first</span>
               </div>
-              <div class="choices-list" id="choices-list"></div>
+              <div class="choices-list" id="choices-list" role="radiogroup" aria-labelledby="questionnaire-prompt"></div>
 
               <!-- Outcome Feedback -->
               <div class="outcome-box hidden" id="outcome-box">
@@ -506,6 +510,6 @@
   <script src="glossary-data.js?v=9"></script>
   <script src="campus-3d.js?v=9"></script>
   <script src="charts.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
