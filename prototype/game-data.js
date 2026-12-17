@@ -35,9 +35,45 @@ window.GAME_DATA = {
       time: "08:15",
       chapters: ["C1", "C2"],
       branchId: "B1",
+      towerId: "dean",
+      incidentTag: "Suspicious Dean Email",
       title: "The Pre-Launch Accreditation Request",
       narrative: "Forty-five minutes before Online Enrollment Week opens for 6,500 Mepwe Cardinals, an urgent email marked High Importance arrives from Dean Ricardo Morales requesting temporary Registrar portal access for a visiting accreditation reviewer.",
       getCallback: () => null,
+      getChecks: () => [
+        {
+          id: "D01_CHK_1",
+          stepTitle: "Inspect Raw SMTP Headers",
+          toolLabel: "MAIL GATEWAY",
+          summary: "Examine sender domain spelling, Reply-To, Return-Path, and SPF/DKIM/DMARC authentication results.",
+          artifactIndex: 0
+        },
+        {
+          id: "D01_CHK_2",
+          stepTitle: "Cross-Check Policy MIT-POL-04",
+          toolLabel: "IAM POLICY",
+          summary: "Verify official institutional domain format and required provisioning steps for external Registrar accounts.",
+          artifactIndex: 1
+        },
+        {
+          id: "D01_CHK_3",
+          stepTitle: "Query Campus Directory & Office Ext. x4102",
+          toolLabel: "LDAP / PBX",
+          summary: "Look up Dr. Morales' canonical email address, official directory extension, and published morning schedule.",
+          extraArtifact: {
+            tab: "Campus Directory",
+            type: "LDAP / PBX LOOKUP",
+            badge: "EXT. x4102",
+            badgeTone: "",
+            meta: [
+              ["Canonical Email", "r.morales@mepwe.edu.example"],
+              ["Office Extension", "Ext. x4102 — Secretary M. Santos (Line Available)"],
+              ["Published Schedule", "08:00–09:00 Academic Council Briefing (Admin Rm 302)"]
+            ],
+            pre: "$ ldapsearch -x \"(cn=Ricardo Morales)\" mail telephoneNumber\nmail: r.morales@mepwe.edu.example\ntelephoneNumber: +63-2-555-0100 ext. 4102\ndepartment: Office of the Dean, Academic Affairs\nvisitorLog: 0 external accreditation guests registered at Main Gate."
+          }
+        }
+      ],
       getEvidence: () => [
         {
           tab: "SMTP Headers",
@@ -110,9 +146,45 @@ window.GAME_DATA = {
       dayLabel: "DAY 01 · MON",
       time: "11:30",
       chapters: ["C1"],
+      towerId: "registrar",
+      incidentTag: "Scholarship Batch Ticket",
       title: "Urgent Scholarship Batch Clearance Window",
       narrative: "Two hours after launch, Registrar Lead Carla Reyes asks for immediate temporary elevation to bulk-upload 6,500 scholarship tuition waivers before the 13:30 automated billing batch runs.",
       getCallback: () => null,
+      getChecks: () => [
+        {
+          id: "D02_CHK_1",
+          stepTitle: "Validate Email Auth & ITSM Ticket",
+          toolLabel: "ITSM / SMTP",
+          summary: "Check sender domain, SPF/DKIM/DMARC alignment, VP approval signature, and requested API endpoint.",
+          artifactIndex: 0
+        },
+        {
+          id: "D02_CHK_2",
+          stepTitle: "Verify SSO Internal Chat Log",
+          toolLabel: "CAMPUS SSO",
+          summary: "Confirm secondary-channel identity verification inside the SSO-authenticated operations channel.",
+          artifactIndex: 1
+        },
+        {
+          id: "D02_CHK_3",
+          stepTitle: "Check Billing Window & RBAC Roles",
+          toolLabel: "RBAC MATRIX",
+          summary: "Compare available Registrar API roles, expiration behavior, and the 13:30 billing job schedule.",
+          extraArtifact: {
+            tab: "RBAC Catalog",
+            type: "IAM ROLE SPEC",
+            badge: "CUTOFF 13:30",
+            badgeTone: "",
+            meta: [
+              ["Scheduled Job", "CRON-BILLING-01 · 13:30 (6,500 scholar tuition assessments)"],
+              ["Scoped Role", "role:scholarship_importer (POST /api/scholarship-import · 2h auto-expire)"],
+              ["Broad Role", "role:registrar_db_admin (Full DB Read/Write/Drop · manual revoke)"]
+            ],
+            body: "All scoped API roles write per-request audit records to SIEM. Enrollment Week policy permits VP-signed ITSM tickets when least-privilege scoping is applied."
+          }
+        }
+      ],
       getEvidence: () => [
         {
           tab: "Ticket & Headers",
@@ -177,9 +249,27 @@ window.GAME_DATA = {
       dayLabel: "DAY 01 · MON",
       time: "15:45",
       chapters: ["C1", "C2"],
+      towerId: "dean",
+      incidentTag: "Helpdesk MFA Queue Friction",
       title: "Helpdesk Authentication Friction at Peak Queue",
       narrative: "Six temporary student assistants staffing the Registrar Annex helpdesk say repeated MFA prompts slow down student check-ins. Their shift supervisor proposes two compromises to keep lines moving.",
       getCallback: () => null,
+      getChecks: () => [
+        {
+          id: "D03_CHK_1",
+          stepTitle: "Review Shift Supervisor Proposals",
+          toolLabel: "INTERNAL CHAT",
+          summary: "Read both proposed workarounds and note the terminal count and subnet referenced.",
+          artifactIndex: 0
+        },
+        {
+          id: "D03_CHK_2",
+          stepTitle: "Inspect Subnet NAT & SSO Timeout",
+          toolLabel: "IAM / NETOPS",
+          summary: "Check who shares subnet 10.20.0.0/16, compliance attribution rules, and current SSO session idle timeout.",
+          artifactIndex: 1
+        }
+      ],
       getEvidence: () => [
         {
           tab: "Supervisor Chat",
@@ -243,6 +333,8 @@ window.GAME_DATA = {
       time: "09:10",
       chapters: ["C2"],
       branchId: "B2",
+      towerId: "edge",
+      incidentTag: "Exposed Staging :8443",
       title: "Exposed Staging Endpoint & Perimeter Traffic",
       narrative: "Morning SIEM telemetry detects automated POST traffic hitting a developer staging server (staging-enroll.mepwe.edu.example:8443) cloned from production last week. Developers ask to keep remote access available for bug fixes.",
       getCallback: (state) => {
@@ -268,6 +360,46 @@ window.GAME_DATA = {
           };
         }
         return null;
+      },
+      getChecks: (state) => {
+        const comp = state.flags.B1 === "B1_COMPROMISED";
+        const verified = state.flags.B1 === "B1_VERIFIED";
+        return [
+          {
+            id: "D04_CHK_1",
+            stepTitle: "Analyze SIEM Perimeter Logs",
+            toolLabel: "SIEM / FW",
+            summary: "Inspect source IP pool, HTTP response codes, and targeted endpoints on port 8443.",
+            artifactIndex: 0
+          },
+          {
+            id: "D04_CHK_2",
+            stepTitle: "Inspect VLAN 10 Topology & VPN Plan",
+            toolLabel: "NETOPS ARCH",
+            summary: "Review staging server adjacency to PROD-DB and the downtime impact of moving behind Staff VPN.",
+            artifactIndex: 1
+          },
+          {
+            id: "D04_CHK_3",
+            stepTitle: "Probe Active Sessions & NAT Bindings",
+            toolLabel: "EDGE PROBE",
+            summary: "Check live public NAT rules, WAF attachment, and active external sessions on staging-enroll.",
+            extraArtifact: {
+              tab: "Edge Probe",
+              type: "FIREWALL / SESSION",
+              badge: comp ? "ACTIVE SESSION" : "NAT :8443",
+              badgeTone: "",
+              meta: [
+                ["Public NAT Rule", "0.0.0.0/0 -> 10.10.0.44:8443 (WAF: Detached)"],
+                ["Internal ACL", "VLAN 10 Flat Routing (Direct TCP reachability to PROD-DB)"],
+                ["Session Status", comp ? "1 active external session (user=temp_audit_dean · 198.51.100.44)" : verified ? "0 active external sessions (198.51.100.44 matched D01 IOC)" : "0 active external sessions (3 rotating external IPs observed)"]
+              ],
+              pre: comp
+                ? "$ edge-ctl sessions --host staging-enroll\nSID=9f2a4c  USER=temp_audit_dean  SRC=198.51.100.44  STATE=ESTABLISHED  OUT=482KB\n$ edge-ctl nat-list --port 8443\nALLOW  ANY -> 10.10.0.44:8443  WAF=none  VLAN=10"
+                : "$ edge-ctl sessions --host staging-enroll\nACTIVE_EXTERNAL_SESSIONS=0  FAILED_AUTH_15M=320  UNIQUE_IPS=3\n$ edge-ctl nat-list --port 8443\nALLOW  ANY -> 10.10.0.44:8443  WAF=none  VLAN=10"
+            }
+          }
+        ];
       },
       getEvidence: (state) => {
         const comp = state.flags.B1 === "B1_COMPROMISED";
@@ -349,9 +481,27 @@ window.GAME_DATA = {
       dayLabel: "DAY 02 · TUE",
       time: "13:20",
       chapters: ["C2", "C5"],
+      towerId: "cashier",
+      incidentTag: "Unclaimed Lobby USB Drive",
       title: "Unclaimed USB Drive in the Registrar Lobby",
       narrative: "A student marshal turns in an unmarked silver USB flash drive found near the Registrar lobby printer, labeled '2026_SCHOLARSHIP_FINAL.xlsx'. The lobby supervisor asks how to handle it.",
       getCallback: () => null,
+      getChecks: () => [
+        {
+          id: "D05_CHK_1",
+          stepTitle: "Review Physical Intake & Triage Hosts",
+          toolLabel: "INTAKE LOG",
+          summary: "Examine where the unmarked media was discovered and compare the three available inspection stations.",
+          artifactIndex: 0
+        },
+        {
+          id: "D05_CHK_2",
+          stepTitle: "Check Removable Media Policy MIT-POL-09",
+          toolLabel: "SEC POLICY",
+          summary: "Verify chain-of-custody requirements and USB hardware descriptor behavior independent of AutoRun.",
+          artifactIndex: 1
+        }
+      ],
       getEvidence: () => [
         {
           tab: "Physical Intake",
@@ -414,6 +564,8 @@ window.GAME_DATA = {
       dayLabel: "DAY 02 · TUE",
       time: "16:30",
       chapters: ["C2"],
+      towerId: "edge",
+      incidentTag: "Dual CVE-2026-0811 Advisories",
       title: "Two Urgent EnrollSoft CVE-2026-0811 Advisories",
       narrative: "Two urgent advisories citing the exact same vulnerability (CVE-2026-0811) arrive at 16:25: an email carrying an emergency ZIP patch and a bulletin inside the EnrollSoft customer portal.",
       getCallback: (state) => {
@@ -425,6 +577,43 @@ window.GAME_DATA = {
           };
         }
         return null;
+      },
+      getChecks: (state) => {
+        const verified = state.flags.B1 === "B1_VERIFIED";
+        return [
+          {
+            id: "D06_CHK_1",
+            stepTitle: "Inspect Emailed Hotfix & Code Signing",
+            toolLabel: "MAIL GATEWAY",
+            summary: "Examine the sender domain, attachment contents, and cryptographic signing status of the emailed ZIP.",
+            artifactIndex: 0
+          },
+          {
+            id: "D06_CHK_2",
+            stepTitle: "Verify Authenticated Vendor Portal",
+            toolLabel: "HTTPS PORTAL",
+            summary: "Read advisory ES-2026-09 on the vendor's authenticated TLS portal and compare its remediation steps.",
+            artifactIndex: 1
+          },
+          {
+            id: "D06_CHK_3",
+            stepTitle: "Run Passive DNS Domain Comparison",
+            toolLabel: "THREAT INTEL",
+            summary: "Compare domain registration age and hosting IP blocks for both vendor domains.",
+            extraArtifact: {
+              tab: "Passive DNS",
+              type: "WHOIS / DNS",
+              badge: verified ? "CIDR MATCH" : "DOMAIN DIFF",
+              badgeTone: "",
+              meta: [
+                ["status.enrollsoft.example", "Registered 2019-04-11 · Org: EnrollSoft Corp · TLS Valid"],
+                ["enrollsoft-updates.example", "Registered 2 days ago · Privacy Proxy · A 198.51.100.52"],
+                ["IOC Correlation", verified ? "198.51.100.52 shares /24 subnet with D01 logged IP 198.51.100.44" : "No prior internal IOC match on record"]
+              ],
+              pre: "$ dig +short enrollsoft-updates.example A\n198.51.100.52\n$ dig +short status.enrollsoft.example A\n192.0.2.88 (AS64512 EnrollSoft-Prod)"
+            }
+          }
+        ];
       },
       getEvidence: () => [
         {
@@ -491,9 +680,45 @@ window.GAME_DATA = {
       time: "09:45",
       chapters: ["C4"],
       branchId: "B3",
+      towerId: "union",
+      incidentTag: "Rogue Wi-Fi Cert Alert",
       title: "Payment Portal Certificate Warnings in Student Union",
       narrative: "On peak tuition payment morning, dozens of students in the Student Union Cafeteria hit browser errors (NET::ERR_CERT_AUTHORITY_INVALID) on pay.mepwe.edu.example. Students on mobile data and wired labs report no errors.",
       getCallback: () => null,
+      getChecks: () => [
+        {
+          id: "D07_CHK_1",
+          stepTitle: "Inspect OpenSSL X.509 Cert Dump",
+          toolLabel: "OPENSSL CLI",
+          summary: "Compare the Issuer CN, signature algorithm, and validity dates seen on Union Wi-Fi versus wired labs.",
+          artifactIndex: 0
+        },
+        {
+          id: "D07_CHK_2",
+          stepTitle: "Run WLC Rogue BSSID Scan",
+          toolLabel: "WLC RF SCAN",
+          summary: "Inspect visible SSIDs, BSSID registration status, and signal strength inside the Student Union.",
+          artifactIndex: 1
+        },
+        {
+          id: "D07_CHK_3",
+          stepTitle: "Probe Payment Server TLS & HSTS from Core",
+          toolLabel: "TLS PROBE",
+          summary: "Verify whether pay.mepwe.edu.example presents a valid certificate chain and HSTS header from the wired core.",
+          extraArtifact: {
+            tab: "Core TLS Probe",
+            type: "WIRED / CELLULAR",
+            badge: "TLS 1.3 · OK",
+            badgeTone: "",
+            meta: [
+              ["Probe Origin", "Campus Wired Core & External Mobile Carrier"],
+              ["Presented Issuer", "CN=DigiCert TLS RSA SHA256 2020 CA1 (Chain Valid)"],
+              ["HSTS Header", "max-age=31536000; includeSubDomains"]
+            ],
+            pre: "$ curl -sI https://pay.mepwe.edu.example | grep -iE \"HTTP|strict-transport\"\nHTTP/2 200\nstrict-transport-security: max-age=31536000; includeSubDomains\n\n# Wired/Cellular Handshake: TLSv1.3 · AEAD-AES256-GCM · Verify return code: 0 (ok)"
+          }
+        }
+      ],
       getEvidence: () => [
         {
           tab: "X.509 Cert Dump",
@@ -564,6 +789,8 @@ window.GAME_DATA = {
       dayLabel: "DAY 03 · WED",
       time: "13:40",
       chapters: ["C3"],
+      towerId: "registrar",
+      incidentTag: "SQL Hash Discrepancy",
       title: "Waitlist SQL Patch Integrity Verification",
       narrative: "A course-waitlist concurrency bug requires running official migration script enroll_patch_v2.4.sql pulled from the campus local repo mirror. You run an integrity verification command before execution.",
       getCallback: (state) => {
@@ -582,6 +809,60 @@ window.GAME_DATA = {
           };
         }
         return null;
+      },
+      getChecks: (state) => {
+        const leftOpen = state.flags.B2 === "B2_LEFT_OPEN";
+        const hashCompare = {
+          expectedLabel: "Signed Manifest (release_v2.4.sha256.asc)",
+          expected: "9f84c2b1e74a03d8c1125e4980f7c6b3a41d80e2",
+          actualLabel: "Local Mirror (enroll_patch_v2.4.sql)",
+          actual: "9f84c2b1e74a03d8c1125e4980f7c6b3f79c33b9"
+        };
+        return [
+          {
+            id: "D08_CHK_1",
+            stepTitle: "Inspect Terminal Digest Output",
+            toolLabel: "SHASUM CLI",
+            summary: "Review local file byte count, header comments, and raw shasum output from the mirror host.",
+            artifactIndex: 0
+          },
+          {
+            id: "D08_CHK_2",
+            stepTitle: "Run Interactive SHA-256 Character Diff",
+            toolLabel: "SHA-256 DIFF",
+            summary: "Compare every hex character of the local file digest against the signed vendor release manifest.",
+            hashCompare,
+            extraArtifact: {
+              tab: "SHA-256 Diff",
+              type: "HASH VERIFIER",
+              badge: "BYTE-BY-BYTE",
+              badgeTone: "",
+              meta: [
+                ["Target File", "enroll_patch_v2.4.sql (42,180 bytes)"],
+                ["Manifest Source", "release_v2.4.sha256.asc (Vendor GPG Signed)"]
+              ],
+              body: "Inspect the full hex digest comparison below across all positions—including trailing bytes—before deciding whether to execute or quarantine the script.",
+              hashCompare
+            }
+          },
+          {
+            id: "D08_CHK_3",
+            stepTitle: "Audit Mirror Timestamp & Upstream Repo",
+            toolLabel: "REPO AUDIT",
+            summary: "Check local mirror modification metadata and availability of the primary signed vendor repository.",
+            extraArtifact: {
+              tab: "Mirror Audit",
+              type: "REPO METADATA",
+              badge: leftOpen ? "MODIFIED 02:14" : "SYNC AUDIT",
+              badgeTone: "",
+              meta: [
+                ["Mirror File mtime", leftOpen ? "Wed 02:14:09 AM (Writer: staging-sync-svc · VLAN 10)" : "Wed 02:14:09 AM (Automated mirror pull · GPG not yet verified)"],
+                ["Primary Upstream", "https://repo.enrollsoft.example/releases/v2.4 (GPG signed · Online)"]
+              ],
+              pre: "$ stat -c '%y %s %n' /srv/mirror/enroll_patch_v2.4.sql\n2026-08-19 02:14:09.000000000 +0800 42180 /srv/mirror/enroll_patch_v2.4.sql\n$ gpg --status-fd 1 --verify release_v2.4.sha256.asc\n[GNUPG:] GOODSIG 8C4A91E2 EnrollSoft Release Signing Key"
+            }
+          }
+        ];
       },
       getEvidence: () => [
         {
@@ -634,9 +915,27 @@ window.GAME_DATA = {
       dayLabel: "DAY 03 · WED",
       time: "16:50",
       chapters: ["C3"],
+      towerId: "registrar",
+      incidentTag: "Finance Ledger Export Request",
       title: "Overnight Finance Reconciliation Export",
       narrative: "The Finance Office needs student fee data tonight to reconcile 6,500 tuition payments. Their coordinator asks for a fast, secure way to receive student IDs, emails, balances, and portal login verification data.",
       getCallback: () => null,
+      getChecks: () => [
+        {
+          id: "D09_CHK_1",
+          stepTitle: "Review Finance Ticket FIN-208",
+          toolLabel: "ITSM FIN-208",
+          summary: "Compare the actual bank-ledger reconciliation need against the data fields and delivery options requested.",
+          artifactIndex: 0
+        },
+        {
+          id: "D09_CHK_2",
+          stepTitle: "Check IAM Vault & Crypto Policy",
+          toolLabel: "CRYPTO POLICY",
+          summary: "Verify password hashing rules, symmetric key-exchange requirements, and data minimization policy.",
+          artifactIndex: 1
+        }
+      ],
       getEvidence: () => [
         {
           tab: "Finance Ticket",
@@ -700,6 +999,8 @@ window.GAME_DATA = {
       dayLabel: "DAY 04 · THU",
       time: "09:20",
       chapters: ["C4"],
+      towerId: "union",
+      incidentTag: "Leaked RSA Key & CSV",
       title: "Publicly Committed Signing Key & Unsigned Grant CSV",
       narrative: "A secret-scanner reports that Mepwe's RSA-2048 API signing key (mepwe-roster-sign-2025.pem) was pushed to a public GitHub repository 40 minutes ago. Moments later, an external scholarship foundation emails a bulk tuition-grant CSV whose GPG signature fails verification.",
       getCallback: (state) => {
@@ -711,6 +1012,45 @@ window.GAME_DATA = {
           };
         }
         return null;
+      },
+      getChecks: (state) => {
+        const mitm = state.flags.B3 === "B3_CERT_BYPASSED";
+        return [
+          {
+            id: "D10_CHK_1",
+            stepTitle: "Inspect GitHub Secret-Scan Alert",
+            toolLabel: "SECRET SCAN",
+            summary: "Check the exposed key format, exposure window, and external repository clone events.",
+            artifactIndex: 0
+          },
+          {
+            id: "D10_CHK_2",
+            stepTitle: "Verify Scholarship CSV GPG Output",
+            toolLabel: "GPG CLI",
+            summary: "Compare email SPF authentication against the detached GPG signature verification result.",
+            artifactIndex: 1
+          },
+          {
+            id: "D10_CHK_3",
+            stepTitle: "Check PKI CRL/OCSP & Key Binding",
+            toolLabel: "PKI CA CONSOLE",
+            summary: "Inspect active certificate validity, revocation latency, and vault key-rotation time.",
+            extraArtifact: {
+              tab: "PKI Status",
+              type: "CA / OCSP",
+              badge: mitm ? "TOKEN ANOMALY" : "KEY ACTIVE",
+              badgeTone: "",
+              meta: [
+                ["Key Serial", "0x4A91:E208:7C11 (mepwe-roster-sign-2025.pem · RSA-2048)"],
+                ["Current Status", "ACTIVE · Valid until 2027-01-01 · OCSP Responder Online"],
+                ["Revocation / Rotation", "CRL/OCSP Revocation: <2 min · Vault Key Rotation: ~8 min"]
+              ],
+              pre: mitm
+                ? "$ pki-ctl status --serial 0x4A91E2087C11\nSTATE=VALID  OCSP=GOOD  API_BINDINGS=3\nWARN: Elevated /api/receipts/verify replay volume observed from external clients."
+                : "$ pki-ctl status --serial 0x4A91E2087C11\nSTATE=VALID  OCSP=GOOD  API_BINDINGS=3\nVAULT_STANDBY_KEY=mepwe-roster-sign-2026 (ready for cutover)"
+            }
+          }
+        ];
       },
       getEvidence: () => [
         {
@@ -775,6 +1115,8 @@ window.GAME_DATA = {
       time: "13:15",
       chapters: ["C5"],
       branchId: "B4",
+      towerId: "cashier",
+      incidentTag: "Cashier EDR Process Alert",
       title: "Cashier Terminal EDR Process-Tree Alert",
       narrative: "Your EDR console raises a High-Severity behavioral alert on WKSTN-CASHIER-04 two minutes after a clerk opened 'Tuition_Refund_Urgent.docm' and clicked 'Enable Content'. The cashier line has 25 students waiting.",
       getCallback: (state) => {
@@ -790,6 +1132,45 @@ window.GAME_DATA = {
           title: "CONTAINMENT WINDOW",
           text: "Earlier perimeter defenses kept internal server maps hidden; the dropper is still probing the local Cashier subnet."
         };
+      },
+      getChecks: (state) => {
+        const targeted = state.flags.B1 === "B1_COMPROMISED" || state.flags.B2 === "B2_LEFT_OPEN";
+        return [
+          {
+            id: "D11_CHK_1",
+            stepTitle: "Trace EDR Process Tree & Child Commands",
+            toolLabel: "EDR CONSOLE",
+            summary: "Inspect the Word macro spawn chain, encoded PowerShell flags, shadow-copy deletion, and persistence task.",
+            artifactIndex: 0
+          },
+          {
+            id: "D11_CHK_2",
+            stepTitle: "Check NIST 800-61 Volatility & Spare Desk",
+            toolLabel: "IR PLAYBOOK",
+            summary: "Review volatile RAM evidence requirements and availability of the backup cashier terminal.",
+            artifactIndex: 1
+          },
+          {
+            id: "D11_CHK_3",
+            stepTitle: "Inspect Live Sockets & Persistence Entry",
+            toolLabel: "NETSTAT / SMB",
+            summary: "Query active outbound connections, mapped SMB handles, and scheduled task triggers on WKSTN-CASHIER-04.",
+            extraArtifact: {
+              tab: "Live Sockets",
+              type: "HOST TELEMETRY",
+              badge: targeted ? "SMB 445 ACTIVE" : "C2 BEACON",
+              badgeTone: "",
+              meta: [
+                ["Active C2 Socket", "PID 4188 (powershell.exe) -> cdn-sync-telemetry.example:443 [ESTABLISHED]"],
+                ["Persistence Task", "\\WinUpdateSync (Trigger: At system logon · Survives reboot)"],
+                ["EDR Isolate Capability", "Severs all non-EDR NIC traffic in <2s while keeping RAM powered"]
+              ],
+              pre: targeted
+                ? "TCP  10.20.4.14:51822 -> 198.51.100.91:443    ESTABLISHED  [powershell.exe]\nTCP  10.20.4.14:51829 -> SRV-REGISTRAR-01:445 SYN_SENT     [net.exe]\nTASK \\WinUpdateSync      STATUS=READY         TRIGGER=ONLOGON"
+                : "TCP  10.20.4.14:51822 -> 198.51.100.91:443    ESTABLISHED  [powershell.exe]\nTCP  10.20.4.14:51829 -> 10.20.4.255:445      PROBE        [net.exe]\nTASK \\WinUpdateSync      STATUS=READY         TRIGGER=ONLOGON"
+            }
+          }
+        ];
       },
       getEvidence: (state) => {
         const lateral = (state.flags.B1 === "B1_COMPROMISED" || state.flags.B2 === "B2_LEFT_OPEN")
@@ -863,6 +1244,8 @@ window.GAME_DATA = {
       dayLabel: "DAY 04 · THU",
       time: "16:10",
       chapters: ["C5", "C1"],
+      towerId: "cashier",
+      incidentTag: "Unpatched Advising PDF RCE",
       title: "Unpatched Advising Fleet & Critical PDF RCE",
       narrative: "A rapid vulnerability audit reveals 18 of 24 Registrar and Advising workstations are running an unpatched PDF reader affected by CVE-2026-1142 (CVSS 9.8 RCE) and allow Office macros with a user prompt. 120 walk-in students are queued.",
       getCallback: (state) => {
@@ -874,6 +1257,36 @@ window.GAME_DATA = {
           };
         }
         return null;
+      },
+      getChecks: (state) => {
+        const spreading = state.flags.B4 === "B4_REBOOTED_SPREAD" || state.flags.B4 === "B4_IGNORED_LIVE";
+        return [
+          {
+            id: "D12_CHK_1",
+            stepTitle: "Inspect Endpoint Vuln & GPO Audit",
+            toolLabel: "VULN SCANNER",
+            summary: "Review affected host count, CVSS 9.8 severity, macro GPO posture, and perimeter IPS coverage limits.",
+            artifactIndex: 0
+          },
+          {
+            id: "D12_CHK_2",
+            stepTitle: "Compare Rollout Capacity & Queue Impact",
+            toolLabel: "OPS DISPATCH",
+            summary: "Check live walk-in queue impact under simultaneous fleet reboot versus 2-wave staggered patching.",
+            extraArtifact: {
+              tab: "Rollout Plan",
+              type: "FLEET OPERATIONS",
+              badge: spreading ? "2 BEACONING" : "120 IN QUEUE",
+              badgeTone: "",
+              meta: [
+                ["Simultaneous Reboot", "0 desks active for 20 min (terminates in-progress advising forms)"],
+                ["2-Wave Staggered Rollout", "9+ desks stay live continuously · all 18 patched + GPO hardened in 45 min"],
+                ["Active Beacons", spreading ? "ADV-07 & ADV-12 require immediate EDR isolation ahead of patch waves" : "0 active C2 beacons detected on Advising VLAN"]
+              ],
+              body: "GPO Office Macro Block and Application Allowlisting policies are staged and ready to deploy alongside the PDF reader update."
+            }
+          }
+        ];
       },
       getEvidence: (state) => [
         {
@@ -927,6 +1340,8 @@ window.GAME_DATA = {
       dayLabel: "DAY 05 · FRI",
       time: "08:30",
       chapters: ["C3", "C5"],
+      towerId: "vault",
+      incidentTag: "Backup Recovery Crisis",
       title: "Final-Day Recovery & Backup Integrity Decision",
       narrative: "Four hours remain before Friday's final enrollment cutoff—and Mepwe faces its defining recovery decision before locking rosters.",
       getCallback: (state) => {
@@ -942,6 +1357,63 @@ window.GAME_DATA = {
           title: "BRANCH B4 OUTCOME — SYNC CORRUPTION & CREDENTIAL STUFFING",
           text: "Because Thursday's dropper was isolated cleanly, NO ransomware encrypted your servers! However, a coordinated credential-stuffing wave and a corrupted nightly sync table threaten the noon cutoff."
         };
+      },
+      getChecks: (state) => {
+        const isRansom = state.flags.B4 === "B4_IGNORED_LIVE" || state.flags.B4 === "B4_REBOOTED_SPREAD";
+        const hashCompare = {
+          expectedLabel: "Signed Vault Manifest (thu2300.sha256.sig)",
+          expected: "4b7e91a0c3d582f16e09a4b7c2d81f53a6e09c12",
+          actualLabel: "Air-Gapped Snapshot (mepwe_enroll_thu2300.enc)",
+          actual: "4b7e91a0c3d582f16e09a4b7c2d81f53a6e09c12"
+        };
+        return [
+          {
+            id: "D13_CHK_1",
+            stepTitle: "Compare Backup Sources & RTO",
+            toolLabel: "BACKUP VAULT",
+            summary: "Compare network isolation, encryption, hash manifest availability, and RTO across both recovery sources.",
+            artifactIndex: 0
+          },
+          {
+            id: "D13_CHK_2",
+            stepTitle: "Verify Offline Vault SHA-256 Digest",
+            toolLabel: "SHA-256 DIFF",
+            summary: "Validate the cryptographic hash of the air-gapped Thursday 23:00 backup against its signed manifest.",
+            hashCompare,
+            extraArtifact: {
+              tab: "Vault Digest",
+              type: "HASH VERIFIER",
+              badge: "AES-256 · AIR-GAP",
+              badgeTone: "",
+              meta: [
+                ["Local SMB (\\\\NAS-01\\nightly_bak)", "Same SMB VLAN · Modified 03:18 AM · No SHA-256 manifest"],
+                ["Offline Vault (mepwe_enroll_thu2300.enc)", "Air-gapped media · AES-256-GCM · Signed manifest present"]
+              ],
+              body: "Compare the air-gapped vault snapshot digest against Thursday night's signed manifest below before authorizing restoration.",
+              hashCompare
+            }
+          },
+          {
+            id: "D13_CHK_3",
+            stepTitle: "Check Cutoff Clock & Threat Telemetry",
+            toolLabel: "SOC TIMELINE",
+            summary: "Compare remaining time before the 12:00 cutoff against restoration windows and active threat indicators.",
+            extraArtifact: {
+              tab: "Cutoff Clock",
+              type: "IR TIMELINE",
+              badge: isRansom ? "3.5 HRS LEFT" : "STUFFING WAVE",
+              badgeTone: "",
+              meta: [
+                ["Cutoff Window", "08:30 -> 12:00 (210 minutes remaining before roster lock)"],
+                ["Offline Restore Time", "35 minutes onto hardened hosts (finishes ~09:05)"],
+                ["Threat Context", isRansom ? "3 BTC ransom demand · CISA notes decryptors often corrupt DBs & leave persistence" : "Automated login spikes hitting /login · Rate-limiting + MFA drops bot traffic in ~5 min"]
+              ],
+              pre: isRansom
+                ? "T-210m  Cutoff deadline: 12:00 PM\nT-35m   Clean offline restore ETA: 09:05 AM\nADVISORY: Paying ransom provides no integrity guarantee and leaves backdoors intact."
+                : "T-210m  Cutoff deadline: 12:00 PM\nT-35m   Clean offline restore ETA: 09:05 AM\nAUTH_SPIKE: 4,200 req/min credential-stuffing wave from botnet ASN."
+            }
+          }
+        ];
       },
       getEvidence: (state) => {
         const isRansom = state.flags.B4 === "B4_IGNORED_LIVE" || state.flags.B4 === "B4_REBOOTED_SPREAD";
@@ -1007,9 +1479,38 @@ window.GAME_DATA = {
       dayLabel: "DAY 05 · FRI",
       time: "16:00",
       chapters: ["C1", "C5"],
+      towerId: "registrar",
+      incidentTag: "Executive Governance Review",
       title: "Executive Disclosure & Post-Incident Governance",
       narrative: "It is 16:00 Friday—one hour before Enrollment Week closes. The Mepwe Institute President convenes an executive review on how to communicate the week's security events and plan next term's budget.",
       getCallback: () => null,
+      getChecks: () => [
+        {
+          id: "D14_CHK_1",
+          stepTitle: "Review NIST 800-61 & Compliance Brief",
+          toolLabel: "GRC BRIEF",
+          summary: "Check Data Privacy Act reporting obligations, log retention requirements, and next-term budget ratio.",
+          artifactIndex: 0
+        },
+        {
+          id: "D14_CHK_2",
+          stepTitle: "Inspect SIEM Archive & Operational Impact",
+          toolLabel: "SIEM ARCHIVE",
+          summary: "Verify forensic log archive readiness and compare operational impact of paper fallback versus funded controls.",
+          extraArtifact: {
+            tab: "Archive & Impact",
+            type: "GOVERNANCE METRICS",
+            badge: "RETENTION READY",
+            badgeTone: "",
+            meta: [
+              ["Forensic Log Archive", "14.2 GB compressed SIEM/EDR bundle (365-day immutable retention ready)"],
+              ["Manual Paper Fallback", "Estimated 3–4 day queue backlog for 6,500 enrolling students"],
+              ["Control Investment", "Continuous MFA + PKI Monitor + Rolling Patching + Quarterly Drills (<4% of breach cost)"]
+            ],
+            body: "NIST SP 800-61 Phase 4 (Post-Incident Activity) emphasizes evidence retention, factual stakeholder disclosure, and structured Lessons Learned."
+          }
+        }
+      ],
       getEvidence: () => [
         {
           tab: "Governance Brief",

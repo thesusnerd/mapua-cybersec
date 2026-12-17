@@ -1,21 +1,21 @@
-// Mepwe Institute of Tekinolojia — Realistic 3D Campus Network & Threat Diorama
+// Mepwe Institute of Tekinolojia — Full-Screen Interactive 3D Campus Network & Threat Diorama
 // Built with Three.js (100% offline procedural textures, real shadows, multi-part architecture)
 
 window.Campus3D = (function () {
   const NODE_ZONE_MAP = {
-    D01: { target: "dean", link: ["edge", "dean"], alert: "Spear-Phishing Pretext Incoming" },
-    D02: { target: "registrar", link: ["dean", "registrar"], alert: "Verified Scholarship Batch Upload" },
-    D03: { target: "dean", link: ["dean", "registrar"], alert: "Helpdesk Identity & MFA Policy" },
-    D04: { target: "edge", link: ["edge", "registrar"], alert: "Exposed Staging Portal Probing" },
-    D05: { target: "cashier", link: ["cashier", "registrar"], alert: "Physical USB Baiting Drop" },
+    D01: { target: "dean", link: ["edge", "dean"], alert: "Suspicious Dean Email" },
+    D02: { target: "registrar", link: ["dean", "registrar"], alert: "Scholarship Batch Ticket" },
+    D03: { target: "dean", link: ["dean", "registrar"], alert: "Helpdesk IAM & MFA Policy" },
+    D04: { target: "edge", link: ["edge", "registrar"], alert: "Exposed Staging :8443" },
+    D05: { target: "cashier", link: ["cashier", "registrar"], alert: "Physical USB Drop Found" },
     D06: { target: "edge", link: ["edge", "registrar"], alert: "Competing Vendor Advisories" },
-    D07: { target: "union", link: ["union", "registrar"], alert: "Rogue Wi-Fi MITM Certificate" },
-    D08: { target: "registrar", link: ["edge", "registrar"], alert: "SQL Patch SHA-256 Mismatch" },
-    D09: { target: "registrar", link: ["dean", "registrar"], alert: "Student PII Export & Encryption" },
-    D10: { target: "union", link: ["union", "registrar"], alert: "Leaked Signing Key & Revocation" },
-    D11: { target: "cashier", link: ["cashier", "registrar"], alert: "EDR Ransomware Dropper Active" },
+    D07: { target: "union", link: ["union", "registrar"], alert: "Rogue Wi-Fi Cert Alert" },
+    D08: { target: "registrar", link: ["edge", "registrar"], alert: "SQL Hash Discrepancy" },
+    D09: { target: "registrar", link: ["dean", "registrar"], alert: "Student PII Export Request" },
+    D10: { target: "union", link: ["union", "registrar"], alert: "Leaked Signing Key Revocation" },
+    D11: { target: "cashier", link: ["cashier", "registrar"], alert: "Cashier EDR Ransomware Alert" },
     D12: { target: "cashier", link: ["cashier", "registrar"], alert: "Unpatched Endpoint Fleet Audit" },
-    D13: { target: "vault", link: ["vault", "registrar"], alert: "Final-Day Recovery & Backup Vault" },
+    D13: { target: "vault", link: ["vault", "registrar"], alert: "Backup Recovery Crisis" },
     D14: { target: "registrar", link: ["dean", "registrar"], alert: "Executive Disclosure & Governance" }
   };
 
@@ -36,6 +36,10 @@ window.Campus3D = (function () {
     { from: "cashier", to: "registrar", label: "SMB / 445" },
     { from: "vault", to: "registrar", airgapped: true, label: "OFFLINE RESTORE" }
   ];
+
+  function getZoneById(id) {
+    return ZONES.find((z) => z.id === id) || ZONES[2];
+  }
 
   // Procedural Canvas Textures (Zero external images — 100% offline!)
   function makeWindowTexture(THREE, cols, rows, litHex, baseHex) {
@@ -79,7 +83,6 @@ window.Campus3D = (function () {
     for (let y = 10; y < 246; y += 16) {
       ctx.fillStyle = "#1e1b20";
       ctx.fillRect(14, y, 228, 11);
-      // Rack LEDs
       for (let x = 22; x < 220; x += 22) {
         const mod = (x + y) % 3;
         ctx.fillStyle = mod === 0 ? "#10b981" : mod === 1 ? "#f2b705" : "#38bdf8";
@@ -94,11 +97,9 @@ window.Campus3D = (function () {
     c.width = 512;
     c.height = 512;
     const ctx = c.getContext("2d");
-    // Dark architectural concrete base
     ctx.fillStyle = "#111013";
     ctx.fillRect(0, 0, 512, 512);
 
-    // Subtle tile grid
     ctx.strokeStyle = "rgba(255,255,255,0.035)";
     ctx.lineWidth = 1;
     for (let i = 0; i <= 512; i += 32) {
@@ -106,21 +107,17 @@ window.Campus3D = (function () {
       ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
     }
 
-    // Subtle landscaped campus quad patches
     ctx.fillStyle = "rgba(16, 68, 48, 0.24)";
     ctx.beginPath(); ctx.arc(256, 256, 170, 0, Math.PI * 2); ctx.fill();
 
-    // Paved courtyard cross walkways
     ctx.fillStyle = "rgba(42, 36, 39, 0.72)";
     ctx.fillRect(236, 40, 40, 432);
     ctx.fillRect(40, 236, 432, 40);
 
-    // Central plaza ring
     ctx.strokeStyle = "rgba(242, 183, 5, 0.28)";
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(256, 256, 74, 0, Math.PI * 2); ctx.stroke();
 
-    // Outer cardinal perimeter track
     ctx.strokeStyle = "rgba(200, 16, 46, 0.35)";
     ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(256, 256, 232, 0, Math.PI * 2); ctx.stroke();
@@ -128,33 +125,47 @@ window.Campus3D = (function () {
     return new THREE.CanvasTexture(c);
   }
 
-  function createCampusScene(containerEl, labelsLayerEl, captionEl, inspectEl) {
+  function createCampusScene(containerEl, labelsLayerEl, captionEl, inspectEl, options) {
+    const opts = options || {};
+    const onSelectZone = typeof opts.onSelectZone === "function" ? opts.onSelectZone : null;
+
     if (!window.THREE || !containerEl) {
       return {
         updateState: () => {},
         triggerFeedback: () => {},
+        focusZone: () => {},
         resetCamera: () => {},
         resize: () => {},
         setPaused: () => {},
-        setTheme: () => {}
+        setTheme: () => {},
+        getZoneMeta: getZoneById
       };
     }
 
     const THREE = window.THREE;
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0b090a, 0.022);
+    scene.fog = new THREE.FogExp2(0x0b090a, 0.018);
 
-    const width = containerEl.clientWidth || 720;
-    const height = containerEl.clientHeight || 290;
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 120);
-    camera.position.set(0.8, 10.5, 13.8);
+    const width = containerEl.clientWidth || window.innerWidth || 1024;
+    const height = containerEl.clientHeight || window.innerHeight || 640;
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 140);
+    camera.position.set(1.0, 10.5, 14.2);
 
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     } catch (e) {
-      containerEl.innerHTML = `<div style="padding:20px;color:#938882;font-size:0.84rem;">WebGL unavailable — 3D campus map disabled in this browser.</div>`;
-      return { updateState: () => {}, triggerFeedback: () => {}, resetCamera: () => {}, resize: () => {}, setPaused: () => {} };
+      containerEl.innerHTML = `<div style="padding:24px;color:#938882;font-size:0.86rem;">WebGL unavailable — 3D campus map disabled in this browser.</div>`;
+      return {
+        updateState: () => {},
+        triggerFeedback: () => {},
+        focusZone: () => {},
+        resetCamera: () => {},
+        resize: () => {},
+        setPaused: () => {},
+        setTheme: () => {},
+        getZoneMeta: getZoneById
+      };
     }
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -164,33 +175,33 @@ window.Campus3D = (function () {
     containerEl.innerHTML = "";
     containerEl.appendChild(renderer.domElement);
 
-    // Realistic Architectural Lighting + Shadows
-    const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x1a1416, 0.72);
+    // Architectural Lighting + Shadows
+    const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x1a1416, 0.76);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff6e5, 0.95);
-    sunLight.position.set(11, 18, 10);
+    const sunLight = new THREE.DirectionalLight(0xfff6e5, 0.98);
+    sunLight.position.set(11, 19, 10);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 1024;
     sunLight.shadow.mapSize.height = 1024;
     sunLight.shadow.camera.near = 2;
-    sunLight.shadow.camera.far = 45;
-    sunLight.shadow.camera.left = -12;
-    sunLight.shadow.camera.right = 12;
-    sunLight.shadow.camera.top = 12;
-    sunLight.shadow.camera.bottom = -12;
+    sunLight.shadow.camera.far = 48;
+    sunLight.shadow.camera.left = -13;
+    sunLight.shadow.camera.right = 13;
+    sunLight.shadow.camera.top = 13;
+    sunLight.shadow.camera.bottom = -13;
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
 
-    const rimLight = new THREE.PointLight(0xc8102e, 0.65, 28);
-    rimLight.position.set(-9, 6, -7);
+    const rimLight = new THREE.PointLight(0xc8102e, 0.68, 30);
+    rimLight.position.set(-9, 6.5, -7);
     scene.add(rimLight);
 
-    const goldAccentLight = new THREE.PointLight(0xf2b705, 0.55, 22);
-    goldAccentLight.position.set(0.2, 4.5, -0.2);
+    const goldAccentLight = new THREE.PointLight(0xf2b705, 0.58, 24);
+    goldAccentLight.position.set(0.2, 4.8, -0.2);
     scene.add(goldAccentLight);
 
-    // Shared procedural textures & materials
+    // Procedural Textures & Materials
     const officeTex = makeWindowTexture(THREE, 5, 6, "#fde68a", "#262124");
     const hallTex = makeWindowTexture(THREE, 6, 3, "#fef3c7", "#231e21");
     const rackTex = makeServerRackTexture(THREE);
@@ -201,16 +212,16 @@ window.Campus3D = (function () {
     const cardinalTrimMat = new THREE.MeshStandardMaterial({ color: 0xb11226, roughness: 0.4, metalness: 0.25 });
     const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xd49b00, roughness: 0.35, metalness: 0.6 });
 
-    // Campus Ground Disc + Shadow Receiver
+    // Campus Ground Disc
     const campusBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(11.4, 11.9, 0.36, 64),
+      new THREE.CylinderGeometry(11.6, 12.1, 0.36, 64),
       new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.88, metalness: 0.12 })
     );
     campusBase.position.y = -0.18;
     campusBase.receiveShadow = true;
     scene.add(campusBase);
 
-    // Subtle Stylized Campus Trees around Courtyard (gives instant architectural scale!)
+    // Stylized Campus Trees
     const treeCoords = [
       [-4.2, -3.4], [-0.4, -3.6], [3.0, -3.8], [2.8, 1.5],
       [-2.3, 2.2], [-6.2, 2.2], [6.6, 1.2], [0.5, 4.4]
@@ -228,7 +239,7 @@ window.Campus3D = (function () {
       scene.add(canopy);
     });
 
-    // Helper to build a realistic architectural building per zone
+    // Buildings & Clickable Labels
     const zoneObjects = {};
     const clickableMeshes = [];
     const labelEls = {};
@@ -242,11 +253,46 @@ window.Campus3D = (function () {
       return mesh;
     }
 
+    let activeZoneId = "dean";
+    let currentIncidentTag = "Suspicious Dean Email";
+    let paused = false;
+
+    function handleZoneClick(zoneId) {
+      const zObj = zoneObjects[zoneId];
+      if (!zObj) return;
+      const isActive = zoneId === activeZoneId;
+
+      if (isActive) {
+        focusZone(zoneId, true);
+        if (inspectEl) inspectEl.classList.add("hidden");
+      } else {
+        focusZone(zoneId, false);
+        if (inspectEl) {
+          inspectEl.innerHTML = `
+            <span class="inspect-badge">${zObj.data.vlan}</span>
+            <span class="inspect-copy"><strong>${zObj.data.label}</strong> — ${zObj.data.role} <em>[${zObj.statusText}]</em></span>
+            <button type="button" class="inspect-close" aria-label="Dismiss inspection">✕</button>
+          `;
+          const closeBtn = inspectEl.querySelector(".inspect-close");
+          if (closeBtn) {
+            closeBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              inspectEl.classList.add("hidden");
+            });
+          }
+          inspectEl.classList.remove("hidden");
+        }
+      }
+
+      if (onSelectZone) {
+        onSelectZone(zoneId, isActive, zObj.data);
+      }
+    }
+
     ZONES.forEach((z) => {
       const group = new THREE.Group();
       group.position.set(z.x, 0, z.z);
 
-      // Architectural concrete foundation plinth
       const plinth = registerClickable(
         new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.16, 2.35), concreteMat),
         z.id
@@ -254,7 +300,6 @@ window.Campus3D = (function () {
       plinth.position.y = 0.08;
       group.add(plinth);
 
-      // Status-reactive LED trim ring around plinth
       const statusMat = new THREE.MeshStandardMaterial({
         color: z.color,
         emissive: z.color,
@@ -266,29 +311,27 @@ window.Campus3D = (function () {
       group.add(ledStrip);
 
       let animatedPart = null;
+      let roofHeight = 2.4;
 
       if (z.id === "dean") {
-        // Multi-story Mepwe Admin Tower with lit windows + entrance portico + Cardinal crown
+        roofHeight = 3.9;
         const towerMat = new THREE.MeshStandardMaterial({ map: officeTex, roughness: 0.45, metalness: 0.2 });
         const tower = registerClickable(new THREE.Mesh(new THREE.BoxGeometry(1.55, 2.4, 1.45), towerMat), z.id);
         tower.position.y = 1.36;
         group.add(tower);
 
-        const crown = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.18, 1.54), cardinalTrimMat);
+        const crown = registerClickable(new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.18, 1.54), cardinalTrimMat), z.id);
         crown.position.y = 2.6;
-        crown.castShadow = true;
         group.add(crown);
 
-        const penthouse = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.42, 0.85), darkSteelMat);
+        const penthouse = registerClickable(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.42, 0.85), darkSteelMat), z.id);
         penthouse.position.y = 2.88;
         group.add(penthouse);
 
-        // Front portico canopy
         const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.55), goldTrimMat);
         canopy.position.set(0, 0.65, 0.92);
         group.add(canopy);
 
-        // Rooftop comm mast
         const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 0.85, 8), darkSteelMat);
         mast.position.set(0.2, 3.45, -0.1);
         group.add(mast);
@@ -296,20 +339,18 @@ window.Campus3D = (function () {
         beacon.position.set(0.2, 3.88, -0.1);
         group.add(beacon);
       } else if (z.id === "edge") {
-        // Edge Firewall & Staging Data Center with Server Rack Facade + Satellite Uplink Dish
+        roofHeight = 2.5;
         const dcMat = new THREE.MeshStandardMaterial({ map: rackTex, roughness: 0.4, metalness: 0.45 });
         const mainBlock = registerClickable(new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.35, 1.55), dcMat), z.id);
         mainBlock.position.y = 0.84;
         group.add(mainBlock);
 
-        // Roof HVAC units
         for (let i = -0.5; i <= 0.5; i += 0.5) {
           const hvac = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.24, 0.45), darkSteelMat);
           hvac.position.set(i, 1.63, -0.25);
           group.add(hvac);
         }
 
-        // External Internet Uplink Dish
         const dishPole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.7, 8), darkSteelMat);
         dishPole.position.set(-0.65, 1.85, 0.35);
         group.add(dishPole);
@@ -318,7 +359,7 @@ window.Campus3D = (function () {
         dish.rotation.z = 0.7;
         group.add(dish);
       } else if (z.id === "registrar") {
-        // Centerpiece Mepwe Registrar Core Data Center — Glass Atrium + Glowing Core Blades + Orbital Ring
+        roofHeight = 2.7;
         const baseHall = registerClickable(new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.32, 0.85, 8), darkSteelMat), z.id);
         baseHall.position.y = 0.58;
         group.add(baseHall);
@@ -333,34 +374,33 @@ window.Campus3D = (function () {
         glassAtrium.position.y = 1.52;
         group.add(glassAtrium);
 
-        // Inner glowing data monoliths
         const coreCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.48, 0), statusMat);
         coreCrystal.position.y = 1.56;
         group.add(coreCrystal);
         animatedPart = coreCrystal;
 
-        // Cardinal Red & Gold architectural roof collar
         const collar = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.07, 10, 24), cardinalTrimMat);
         collar.rotation.x = Math.PI / 2;
         collar.position.y = 2.1;
         group.add(collar);
       } else if (z.id === "union") {
-        // Student Union Hall + Vaulted Roof + Enterprise Eduroam Wi-Fi Tower
+        roofHeight = 2.6;
         const hallMat = new THREE.MeshStandardMaterial({ map: hallTex, roughness: 0.45, metalness: 0.2 });
         const hall = registerClickable(new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.95, 1.6), hallMat), z.id);
         hall.position.y = 0.64;
         group.add(hall);
 
-        const roof = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.82, 0.82, 2.08, 16, 1, false, 0, Math.PI),
-          cardinalTrimMat
+        const roof = registerClickable(
+          new THREE.Mesh(
+            new THREE.CylinderGeometry(0.82, 0.82, 2.08, 16, 1, false, 0, Math.PI),
+            cardinalTrimMat
+          ),
+          z.id
         );
         roof.rotation.z = Math.PI / 2;
         roof.position.y = 1.12;
-        roof.castShadow = true;
         group.add(roof);
 
-        // Rooftop Eduroam Wi-Fi Mast + Signal Ring
         const wifiPole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 0.9, 8), darkSteelMat);
         wifiPole.position.set(0.65, 1.9, 0);
         group.add(wifiPole);
@@ -373,26 +413,24 @@ window.Campus3D = (function () {
         group.add(wifiRing);
         animatedPart = wifiRing;
       } else if (z.id === "cashier") {
-        // Cashier & Advising Service Wing with Workstation Skylight Bays
+        roofHeight = 2.2;
         const wingMat = new THREE.MeshStandardMaterial({ map: hallTex, roughness: 0.5, metalness: 0.2 });
         const wing = registerClickable(new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.82, 1.45), wingMat), z.id);
         wing.position.y = 0.57;
         group.add(wing);
 
-        // Modern sloped roof awning + skylight bars
-        const awning = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 1.65), darkSteelMat);
+        const awning = registerClickable(new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 1.65), darkSteelMat), z.id);
         awning.position.y = 1.04;
         awning.rotation.x = 0.06;
         group.add(awning);
 
-        // 3 miniature terminal monitors visible on upper mezzanine pad
         for (let i = -0.6; i <= 0.6; i += 0.6) {
           const term = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.22), statusMat);
           term.position.set(i, 1.2, 0);
           group.add(term);
         }
       } else {
-        // Air-Gapped Offline Immutable Backup Vault (Reinforced Concrete Bunker + Armored Door)
+        roofHeight = 2.2;
         const bunker = registerClickable(new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.05, 1.55), darkSteelMat), z.id);
         bunker.position.y = 0.68;
         group.add(bunker);
@@ -419,11 +457,11 @@ window.Campus3D = (function () {
       const shieldMat = new THREE.MeshBasicMaterial({
         color: 0x10b981,
         transparent: true,
-        opacity: 0.22,
+        opacity: 0.24,
         wireframe: true
       });
       const shield = new THREE.Mesh(
-        new THREE.SphereGeometry(1.85, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.SphereGeometry(1.88, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2),
         shieldMat
       );
       shield.position.y = 0.08;
@@ -440,18 +478,93 @@ window.Campus3D = (function () {
         shield,
         shieldMat,
         animatedPart,
+        roofHeight,
         status: "normal",
         statusText: "ONLINE"
       };
 
-      const lbl = document.createElement("div");
+      const lbl = document.createElement("button");
+      lbl.type = "button";
       lbl.className = "campus-label";
+      lbl.dataset.zoneId = z.id;
       lbl.innerHTML = `<span class="cl-name">${z.label}</span><span class="cl-status">ONLINE</span>`;
+      lbl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleZoneClick(z.id);
+      });
       labelsLayerEl.appendChild(lbl);
       labelEls[z.id] = lbl;
     });
 
-    // Rogue Wi-Fi AP Unit (miniature Raspberry Pi / rogue antenna near Student Union)
+    // Pulsing 3D Incident Alert Beacon (Vertical Glowing Pillar + Animated Target Rings + Floating Marker)
+    const incidentBeaconGroup = new THREE.Group();
+
+    const pillarOuterMat = new THREE.MeshBasicMaterial({
+      color: 0xf2b705,
+      transparent: true,
+      opacity: 0.22,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const pillarOuter = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.16, 0.52, 5.6, 20, 1, true),
+      pillarOuterMat
+    );
+    pillarOuter.position.y = 3.0;
+    incidentBeaconGroup.add(pillarOuter);
+
+    const pillarCoreMat = new THREE.MeshBasicMaterial({
+      color: 0xef4444,
+      transparent: true,
+      opacity: 0.42,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const pillarCore = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.05, 0.14, 5.8, 14, 1, true),
+      pillarCoreMat
+    );
+    pillarCore.position.y = 3.1;
+    incidentBeaconGroup.add(pillarCore);
+
+    const targetRing1Mat = new THREE.MeshBasicMaterial({
+      color: 0xef4444,
+      transparent: true,
+      opacity: 0.85,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const targetRing1 = new THREE.Mesh(new THREE.RingGeometry(1.65, 1.88, 40), targetRing1Mat);
+    targetRing1.rotation.x = -Math.PI / 2;
+    targetRing1.position.y = 0.09;
+    incidentBeaconGroup.add(targetRing1);
+
+    const targetRing2Mat = new THREE.MeshBasicMaterial({
+      color: 0xf2b705,
+      transparent: true,
+      opacity: 0.75,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const targetRing2 = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.72, 32), targetRing2Mat);
+    targetRing2.rotation.x = -Math.PI / 2;
+    targetRing2.position.y = 3.4;
+    incidentBeaconGroup.add(targetRing2);
+
+    const beaconDiamondMat = new THREE.MeshStandardMaterial({
+      color: 0xef4444,
+      emissive: 0xef4444,
+      emissiveIntensity: 1.1,
+      roughness: 0.25,
+      metalness: 0.3
+    });
+    const beaconDiamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), beaconDiamondMat);
+    beaconDiamond.position.y = 4.2;
+    incidentBeaconGroup.add(beaconDiamond);
+
+    scene.add(incidentBeaconGroup);
+
+    // Rogue Wi-Fi AP Unit (near Student Union)
     const rogueGroup = new THREE.Group();
     rogueGroup.position.set(7.4, 0.35, -0.3);
     const rogueBox = new THREE.Mesh(
@@ -472,7 +585,7 @@ window.Campus3D = (function () {
     rogueGroup.visible = false;
     scene.add(rogueGroup);
 
-    // Fiber-Optic Network Conduits + Multi-Packet Streams (3 staggered packets per link)
+    // Fiber-Optic Network Conduits + Multi-Packet Streams
     const linkObjects = [];
     LINKS.forEach((lk) => {
       const a = zoneObjects[lk.from].group.position;
@@ -483,7 +596,6 @@ window.Campus3D = (function () {
         new THREE.Vector3(b.x, 0.3, b.z)
       );
 
-      // Sleek 3D Fiber Tube instead of a 1px flat line!
       const tubeGeo = new THREE.TubeGeometry(curve, 24, lk.airgapped ? 0.032 : 0.042, 6, false);
       const tubeMat = new THREE.MeshStandardMaterial({
         color: lk.airgapped ? 0x10b981 : 0x3b2c30,
@@ -517,14 +629,14 @@ window.Campus3D = (function () {
     const shockwaves = [];
 
     // Camera Orbit + Scroll Zoom + Building Raycasting
-    let yaw = 0.08;
-    let targetYaw = 0.08;
-    let pitch = 0.64;
-    let targetPitch = 0.64;
-    let camRadius = 16.0;
-    let targetRadius = 16.0;
-    const lookTarget = new THREE.Vector3(0, 0.5, 0);
-    const desiredLook = new THREE.Vector3(0, 0.5, 0);
+    let yaw = 0.12;
+    let targetYaw = 0.12;
+    let pitch = 0.60;
+    let targetPitch = 0.60;
+    let camRadius = 15.6;
+    let targetRadius = 15.6;
+    const lookTarget = new THREE.Vector3(0, 0.6, 0);
+    const desiredLook = new THREE.Vector3(0, 0.6, 0);
     let dragging = false;
     let dragMoved = false;
     let lastX = 0;
@@ -541,7 +653,7 @@ window.Campus3D = (function () {
 
     renderer.domElement.addEventListener("wheel", (e) => {
       e.preventDefault();
-      targetRadius = Math.max(9.5, Math.min(22.0, targetRadius + e.deltaY * 0.01));
+      targetRadius = Math.max(8.5, Math.min(24.0, targetRadius + e.deltaY * 0.01));
     }, { passive: false });
 
     window.addEventListener("pointerup", (e) => {
@@ -554,12 +666,7 @@ window.Campus3D = (function () {
           const hits = raycaster.intersectObjects(clickableMeshes, false);
           if (hits.length > 0) {
             const zId = hits[0].object.userData.zoneId;
-            const zObj = zoneObjects[zId];
-            if (zObj && inspectEl) {
-              inspectEl.textContent = `${zObj.data.label} (${zObj.data.vlan}) — ${zObj.data.role} [${zObj.statusText}]`;
-              inspectEl.classList.remove("hidden");
-              desiredLook.set(zObj.group.position.x * 0.42, 0.6, zObj.group.position.z * 0.42);
-            }
+            handleZoneClick(zId);
           }
         }
       }
@@ -574,13 +681,10 @@ window.Campus3D = (function () {
       lastX = e.clientX;
       lastY = e.clientY;
       targetYaw -= dx * 0.0065;
-      targetPitch = Math.max(0.32, Math.min(1.12, targetPitch + dy * 0.005));
+      targetPitch = Math.max(0.28, Math.min(1.16, targetPitch + dy * 0.005));
     });
 
-    let activeZoneId = "registrar";
-    let paused = false;
-
-    function setZoneVisual(id, status, statusText) {
+    function setZoneVisual(id, status, statusText, isActiveIncident) {
       const z = zoneObjects[id];
       if (!z) return;
       z.status = status;
@@ -590,10 +694,10 @@ window.Campus3D = (function () {
 
       if (status === "alert") {
         color = 0xf59e0b;
-        intensity = 0.9;
+        intensity = 0.95;
       } else if (status === "compromised") {
         color = 0xef4444;
-        intensity = 1.15;
+        intensity = 1.2;
       } else if (status === "secure" || status === "isolated") {
         color = 0x10b981;
         intensity = 0.85;
@@ -606,69 +710,109 @@ window.Campus3D = (function () {
 
       const lbl = labelEls[id];
       if (lbl) {
-        lbl.className = `campus-label status-${status}`;
-        lbl.querySelector(".cl-status").textContent = statusText;
+        lbl.className = `campus-label status-${status}${isActiveIncident ? " is-active-incident" : ""}`;
+        if (isActiveIncident) {
+          lbl.innerHTML = `
+            <span class="cl-alert-pill">! INCIDENT · CLICK TO INVESTIGATE</span>
+            <span class="cl-name">${z.data.label}</span>
+            <span class="cl-status">${currentIncidentTag}</span>
+          `;
+        } else {
+          lbl.innerHTML = `
+            <span class="cl-name">${z.data.label}</span>
+            <span class="cl-status">${statusText}</span>
+          `;
+        }
       }
     }
 
-    function updateState(nodeId, flags) {
-      const info = NODE_ZONE_MAP[nodeId] || { target: "registrar", link: null, alert: "Mepwe Campus Network" };
-      activeZoneId = info.target;
+    function focusZone(zoneId, zoomIn) {
+      const zObj = zoneObjects[zoneId];
+      if (!zObj) return;
+      desiredLook.set(zObj.group.position.x * 0.58, 0.85, zObj.group.position.z * 0.58);
+      if (zoomIn) {
+        targetRadius = 11.4;
+        targetPitch = 0.54;
+      } else {
+        targetRadius = Math.min(targetRadius, 14.2);
+      }
+    }
+
+    function updateState(nodeId, flags, nodeMeta) {
+      const fallback = NODE_ZONE_MAP[nodeId] || { target: "registrar", link: null, alert: "Mepwe Campus Network" };
+      const targetId = (nodeMeta && nodeMeta.towerId && zoneObjects[nodeMeta.towerId]) ? nodeMeta.towerId : fallback.target;
+      const alertLabel = (nodeMeta && nodeMeta.incidentTag) ? nodeMeta.incidentTag : fallback.alert;
+
+      activeZoneId = targetId;
+      currentIncidentTag = alertLabel;
 
       ZONES.forEach((z) => {
         zoneObjects[z.id].shield.visible = false;
-        setZoneVisual(z.id, z.id === "vault" ? "secure" : "normal", z.id === "vault" ? "AIR-GAPPED" : "ONLINE");
+        setZoneVisual(z.id, z.id === "vault" ? "secure" : "normal", z.id === "vault" ? "AIR-GAPPED" : "ONLINE", false);
       });
 
-      if (flags.B1 === "B1_COMPROMISED") setZoneVisual("dean", "compromised", "ADMIN COMPROMISED");
-      else if (flags.B1 === "B1_VERIFIED") setZoneVisual("dean", "secure", "IOC LOGGED");
-      else if (flags.B1 === "B1_DELAYED") setZoneVisual("dean", "alert", "UNRESOLVED");
+      if (flags.B1 === "B1_COMPROMISED") setZoneVisual("dean", "compromised", "ADMIN COMPROMISED", false);
+      else if (flags.B1 === "B1_VERIFIED") setZoneVisual("dean", "secure", "IOC LOGGED", false);
+      else if (flags.B1 === "B1_DELAYED") setZoneVisual("dean", "alert", "UNRESOLVED", false);
 
       if (flags.B2 === "B2_HARDENED") {
-        setZoneVisual("edge", "secure", "VPN + WAF");
+        setZoneVisual("edge", "secure", "VPN + WAF", false);
         zoneObjects.edge.shield.visible = true;
         zoneObjects.edge.shieldMat.color.setHex(0x10b981);
       } else if (flags.B2 === "B2_LEFT_OPEN") {
-        setZoneVisual("edge", "compromised", "STAGING EXPOSED");
+        setZoneVisual("edge", "compromised", "STAGING EXPOSED", false);
       } else if (flags.B2 === "B2_IPBLOCK_ONLY") {
-        setZoneVisual("edge", "alert", "PROXY BYPASS");
+        setZoneVisual("edge", "alert", "PROXY BYPASS", false);
       }
 
       rogueGroup.visible = nodeId === "D07" || flags.B3 === "B3_CERT_BYPASSED" || flags.B3 === "B3_ROLLBACK_BLIND";
       if (flags.B3 === "B3_MITM_STOPPED") {
-        setZoneVisual("union", "secure", "TLS 1.3 + HSTS");
+        setZoneVisual("union", "secure", "TLS 1.3 + HSTS", false);
         zoneObjects.union.shield.visible = true;
         zoneObjects.union.shieldMat.color.setHex(0x38bdf8);
       } else if (flags.B3 === "B3_CERT_BYPASSED") {
-        setZoneVisual("union", "compromised", "MITM ACTIVE");
+        setZoneVisual("union", "compromised", "MITM ACTIVE", false);
       } else if (flags.B3 === "B3_ROLLBACK_BLIND") {
-        setZoneVisual("union", "alert", "ROGUE AP ACTIVE");
+        setZoneVisual("union", "alert", "ROGUE AP ACTIVE", false);
       }
 
       if (flags.B4 === "B4_ISOLATED_CLEAN") {
-        setZoneVisual("cashier", "isolated", "EDR ISOLATED");
+        setZoneVisual("cashier", "isolated", "EDR ISOLATED", false);
         zoneObjects.cashier.shield.visible = true;
         zoneObjects.cashier.shieldMat.color.setHex(0x38bdf8);
       } else if (flags.B4 === "B4_IGNORED_LIVE") {
-        setZoneVisual("cashier", "compromised", "RANSOMWARE LIVE");
-        setZoneVisual("registrar", "compromised", "SHARES LOCKED");
+        setZoneVisual("cashier", "compromised", "RANSOMWARE LIVE", false);
+        setZoneVisual("registrar", "compromised", "SHARES LOCKED", false);
       } else if (flags.B4 === "B4_REBOOTED_SPREAD") {
-        setZoneVisual("cashier", "compromised", "PERSISTENCE SPREAD");
+        setZoneVisual("cashier", "compromised", "PERSISTENCE SPREAD", false);
       }
 
-      if (zoneObjects[activeZoneId] && zoneObjects[activeZoneId].status !== "compromised") {
-        setZoneVisual(activeZoneId, "alert", "ACTIVE INCIDENT");
+      // Apply active incident highlight & move 3D beacon to active tower
+      const activeObj = zoneObjects[activeZoneId];
+      if (activeObj) {
+        const activeStatus = activeObj.status === "compromised" ? "compromised" : "alert";
+        setZoneVisual(activeZoneId, activeStatus, alertLabel, true);
+
+        incidentBeaconGroup.position.set(activeObj.group.position.x, 0.05, activeObj.group.position.z);
+        const beaconColor = activeStatus === "compromised" ? 0xef4444 : 0xf2b705;
+        pillarOuterMat.color.setHex(beaconColor);
+        pillarCoreMat.color.setHex(activeStatus === "compromised" ? 0xff3b5c : 0xef4444);
+        targetRing2.position.y = activeObj.roofHeight + 0.45;
+        beaconDiamond.position.y = activeObj.roofHeight + 1.05;
+        incidentBeaconGroup.visible = true;
       }
+
+      const targetLink = fallback.link || (activeZoneId !== "registrar" ? [activeZoneId, "registrar"] : ["dean", "registrar"]);
 
       linkObjects.forEach((lk) => {
         const isTargetLink =
-          info.link &&
-          ((lk.from === info.link[0] && lk.to === info.link[1]) ||
-            (lk.from === info.link[1] && lk.to === info.link[0]));
+          targetLink &&
+          ((lk.from === targetLink[0] && lk.to === targetLink[1]) ||
+            (lk.from === targetLink[1] && lk.to === targetLink[0]));
 
         if (lk.airgapped) {
           const activeRestore = nodeId === "D13";
-          lk.tubeMat.opacity = activeRestore ? 0.92 : 0.12;
+          lk.tubeMat.opacity = activeRestore ? 0.92 : 0.14;
           lk.packets.forEach((p) => { p.mesh.visible = activeRestore; });
           return;
         }
@@ -698,19 +842,21 @@ window.Campus3D = (function () {
         }
       });
 
-      const pos = zoneObjects[activeZoneId].group.position;
-      desiredLook.set(pos.x * 0.28, 0.55, pos.z * 0.28);
+      if (activeObj) {
+        desiredLook.set(activeObj.group.position.x * 0.34, 0.7, activeObj.group.position.z * 0.34);
+        targetRadius = 14.8;
+      }
 
-      if (captionEl) captionEl.textContent = `${nodeId} · ${info.alert}`;
+      if (captionEl) captionEl.textContent = `${nodeId} · ${alertLabel}`;
       if (inspectEl) inspectEl.classList.add("hidden");
     }
 
-    function triggerFeedback(rating, nodeId) {
-      const info = NODE_ZONE_MAP[nodeId] || { target: "registrar" };
-      const targetPos = zoneObjects[info.target].group.position;
+    function triggerFeedback(rating, nodeId, towerId) {
+      const targetId = (towerId && zoneObjects[towerId]) ? towerId : (NODE_ZONE_MAP[nodeId] || { target: "registrar" }).target;
+      const targetPos = zoneObjects[targetId].group.position;
       const color = rating === "optimal" ? 0x10b981 : rating === "mixed" ? 0xf59e0b : 0xef4444;
-      const ringMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.92, side: THREE.DoubleSide });
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.72, 32), ringMat);
+      const ringMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.94, side: THREE.DoubleSide });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.78, 36), ringMat);
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(targetPos.x, 0.24, targetPos.z);
       scene.add(ring);
@@ -718,10 +864,10 @@ window.Campus3D = (function () {
     }
 
     function resetCamera() {
-      targetYaw = 0.08;
-      targetPitch = 0.64;
-      targetRadius = 16.0;
-      desiredLook.set(0, 0.5, 0);
+      targetYaw = 0.12;
+      targetPitch = 0.60;
+      targetRadius = 15.6;
+      desiredLook.set(0, 0.6, 0);
       if (inspectEl) inspectEl.classList.add("hidden");
     }
 
@@ -738,13 +884,13 @@ window.Campus3D = (function () {
 
     function setTheme(theme) {
       if (theme === "light") {
-        scene.fog = new THREE.FogExp2(0xe8e2d8, 0.016);
-        hemiLight.intensity = 1.05;
-        sunLight.intensity = 1.15;
+        scene.fog = new THREE.FogExp2(0xe8e2d8, 0.013);
+        hemiLight.intensity = 1.08;
+        sunLight.intensity = 1.18;
       } else {
-        scene.fog = new THREE.FogExp2(0x0b090a, 0.022);
-        hemiLight.intensity = 0.72;
-        sunLight.intensity = 0.95;
+        scene.fog = new THREE.FogExp2(0x0b090a, 0.018);
+        hemiLight.intensity = 0.76;
+        sunLight.intensity = 0.98;
       }
     }
 
@@ -758,11 +904,11 @@ window.Campus3D = (function () {
       if (paused) return;
 
       clock += 0.025;
-      if (!dragging) targetYaw += 0.00045;
+      if (!dragging) targetYaw += 0.00038;
 
       yaw += (targetYaw - yaw) * 0.06;
       pitch += (targetPitch - pitch) * 0.06;
-      camRadius += (targetRadius - camRadius) * 0.08;
+      camRadius += (targetRadius - camRadius) * 0.07;
       lookTarget.lerp(desiredLook, 0.06);
 
       camera.position.x = lookTarget.x + Math.sin(yaw) * Math.cos(pitch) * camRadius;
@@ -784,12 +930,32 @@ window.Campus3D = (function () {
         rogueWave.material.opacity = Math.max(0, 0.85 - ((clock * 1.6) % 1.8) * 0.45);
       }
 
+      // Animate 3D Incident Alert Beacon
+      if (incidentBeaconGroup.visible) {
+        const wave1 = (clock * 0.85) % 1.0;
+        const r1Scale = 0.95 + wave1 * 0.85;
+        targetRing1.scale.set(r1Scale, r1Scale, 1);
+        targetRing1Mat.opacity = Math.max(0, (1 - wave1) * 0.88);
+
+        const wave2 = ((clock * 0.85) + 0.5) % 1.0;
+        const r2Scale = 0.8 + wave2 * 1.25;
+        targetRing2.scale.set(r2Scale, r2Scale, 1);
+        targetRing2Mat.opacity = Math.max(0, (1 - wave2) * 0.72);
+
+        pillarOuterMat.opacity = 0.16 + Math.sin(clock * 3.0) * 0.08;
+        pillarCoreMat.opacity = 0.34 + Math.sin(clock * 4.2) * 0.14;
+        beaconDiamond.rotation.y += 0.045;
+        const activeObj = zoneObjects[activeZoneId];
+        const baseY = activeObj ? activeObj.roofHeight + 1.0 : 3.8;
+        beaconDiamond.position.y = baseY + Math.sin(clock * 3.4) * 0.22;
+      }
+
       ZONES.forEach((z) => {
         const obj = zoneObjects[z.id];
         const isActive = z.id === activeZoneId;
-        const pulse = isActive ? 1 + Math.sin(clock * 3.2) * 0.08 : 1;
+        const pulse = isActive ? 1 + Math.sin(clock * 3.2) * 0.09 : 1;
         obj.halo.scale.set(pulse, pulse, 1);
-        obj.haloMat.opacity = isActive ? 0.85 : 0.25;
+        obj.haloMat.opacity = isActive ? 0.9 : 0.25;
       });
 
       linkObjects.forEach((lk) => {
@@ -804,7 +970,7 @@ window.Campus3D = (function () {
         const sw = shockwaves[i];
         sw.scale += 0.14;
         sw.mesh.scale.set(sw.scale, sw.scale, 1);
-        sw.mat.opacity -= 0.03;
+        sw.mat.opacity -= 0.028;
         if (sw.mat.opacity <= 0) {
           scene.remove(sw.mesh);
           sw.mesh.geometry.dispose();
@@ -820,7 +986,14 @@ window.Campus3D = (function () {
       if (cw > 0 && ch > 0) {
         ZONES.forEach((z) => {
           const obj = zoneObjects[z.id];
-          const labelY = z.id === "dean" ? 3.55 : z.id === "registrar" ? 2.65 : 2.35;
+          const isActive = z.id === activeZoneId;
+          const labelY = isActive
+            ? obj.roofHeight + 1.85
+            : z.id === "dean"
+            ? 3.55
+            : z.id === "registrar"
+            ? 2.65
+            : 2.35;
           projVec.set(obj.group.position.x, labelY, obj.group.position.z);
           projVec.project(camera);
           const x = (projVec.x * 0.5 + 0.5) * cw;
@@ -829,6 +1002,7 @@ window.Campus3D = (function () {
           if (lbl) {
             lbl.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
             lbl.style.opacity = projVec.z < 1 ? "1" : "0";
+            lbl.style.pointerEvents = projVec.z < 1 ? "auto" : "none";
           }
         });
       }
@@ -836,8 +1010,17 @@ window.Campus3D = (function () {
 
     animate();
 
-    return { updateState, triggerFeedback, resetCamera, resize, setPaused, setTheme };
+    return {
+      updateState,
+      triggerFeedback,
+      focusZone,
+      resetCamera,
+      resize,
+      setPaused,
+      setTheme,
+      getZoneMeta: getZoneById
+    };
   }
 
-  return { createCampusScene };
+  return { createCampusScene, getZoneById };
 })();

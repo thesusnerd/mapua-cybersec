@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mepwe Institute of Tekinolojia — Operation Enrollment Shield</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <div id="app">
@@ -114,15 +114,15 @@
           <div class="b-step">
             <span class="b-step-idx">01</span>
             <div>
-              <div class="b-step-title">Monitor the 3D Campus Topology</div>
-              <p>Track active incidents and defenses across Mepwe's 6 network zones in 3D. Drag to orbit or click any building to inspect its role.</p>
+              <div class="b-step-title">Explore the 3D Campus World</div>
+              <p>Orbit Mepwe's 6 live network buildings in full-screen 3D. Click any alerting tower or its pulsing beacon to zoom in and open your SOC investigation drawer.</p>
             </div>
           </div>
           <div class="b-step">
             <span class="b-step-idx">02</span>
             <div>
-              <div class="b-step-title">Verify Technical Evidence</div>
-              <p>Inspect email headers, SIEM logs, X.509 certificates, SHA-256 digests, and EDR process trees before choosing. Legitimate tickets are mixed with real attacks.</p>
+              <div class="b-step-title">Run Logical Forensic Checks</div>
+              <p>Complete each incident's SOC checklist—inspecting SMTP headers, SIEM logs, X.509 certificates, SHA-256 character diffs, and EDR process trees before deciding.</p>
             </div>
           </div>
           <div class="b-step">
@@ -160,128 +160,152 @@
       </section>
     </main>
 
-    <!-- SCREEN 2: TACTICAL 2-COLUMN SOC WORKSPACE -->
-    <main class="screen hidden" id="screen-game">
-      <!-- Dismissible First-Turn Hint -->
-      <div class="guide-strip" id="guide-banner">
-        <span><strong>Tip:</strong> Inspect all Evidence tabs on the right before choosing · Keys <code>1</code> <code>2</code> <code>3</code> select options, <code>Enter</code> advances · Click any 3D building to inspect.</span>
-        <button class="btn-text" id="btn-dismiss-guide" type="button">Dismiss</button>
-      </div>
-
+    <!-- SCREEN 2: FULL-SCREEN INTERACTIVE 3D CAMPUS INCIDENT SIMULATOR -->
+    <main class="screen screen-3d-stage hidden" id="screen-game">
       <!-- Thin Progress Rule -->
-      <div class="progress-rail">
+      <div class="progress-rail progress-rail-top">
         <div class="progress-rail-fill" id="progress-fill" style="width: 7%;"></div>
       </div>
 
-      <div class="soc-grid">
-        <!-- LEFT COLUMN: 3D Campus Viewport + Active Incident & Choices -->
-        <div class="soc-main">
-          <!-- 3D Campus Stage -->
-          <section class="card card-classified card-map campus-card">
-            <div class="card-class-bar">
-              <span class="class-badge class-map">MAP · 3D TOPOLOGY</span>
-              <span class="campus-caption" id="campus-caption">D01 · Monitoring Mepwe Network</span>
-              <div class="campus-actions">
-                <span class="micro-hint">Drag · Scroll · Click</span>
-                <button class="btn btn-sm btn-subtle" id="btn-expand-cam" type="button">Expand 3D</button>
-                <button class="btn btn-sm btn-subtle" id="btn-reset-cam" type="button">Reset</button>
-              </div>
-            </div>
-            <div class="campus-stage">
-              <div id="campus-3d-canvas" class="campus-canvas"></div>
-              <div id="campus-labels" class="campus-labels"></div>
-              <div id="campus-inspect" class="campus-inspect hidden"></div>
-            </div>
-          </section>
+      <!-- Full-Viewport 3D World -->
+      <div class="campus-world" id="campus-world">
+        <div id="campus-3d-canvas" class="campus-canvas"></div>
+        <div id="campus-labels" class="campus-labels"></div>
+        <div id="campus-inspect" class="campus-inspect hidden"></div>
 
-          <!-- Active Incident Briefing & Decisions -->
-          <section class="card card-classified card-incident scenario-card">
-            <div class="card-class-bar" style="margin-bottom:10px;">
-              <span class="class-badge class-incident" id="card-incident-badge">DECISION · INCIDENT</span>
-              <div class="scene-meta-row" style="margin:0;">
-                <span class="tag tag-accent" id="scene-chapter">Security+ C1 · C2</span>
-                <span class="tag tag-branch hidden" id="scene-branch-tag">BRANCH B1</span>
-                <span class="tag tag-warn hidden" id="scene-hint-tag">VERIFY EVIDENCE</span>
-              </div>
-            </div>
-
-            <h2 class="scene-title" id="scene-title">Scene Title</h2>
-            <p class="scene-narrative" id="scene-narrative"></p>
-
-            <!-- Dynamic Branch Callback -->
-            <div class="callback-box hidden" id="callback-box">
-              <div class="callback-title" id="callback-title">EARLIER BRANCH CONSEQUENCE</div>
-              <p id="callback-text"></p>
-            </div>
-
-            <!-- Choices -->
-            <div class="choices-wrap" id="choices-section">
-              <div class="choices-kicker-row">
-                <div class="kicker" style="margin:0;">SELECT RESPONSE</div>
-                <span class="unread-hint hidden" id="unread-evidence-hint">1 unread evidence tab</span>
-              </div>
-              <div class="choices-list" id="choices-list"></div>
-            </div>
-
-            <!-- Outcome Feedback -->
-            <div class="outcome-box hidden" id="outcome-box">
-              <div class="outcome-header">
-                <span class="outcome-badge" id="outcome-badge">OUTCOME</span>
-                <div class="delta-row" id="outcome-deltas"></div>
-              </div>
-              <p class="outcome-summary" id="outcome-summary"></p>
-              <div class="outcome-impact hidden" id="outcome-branch-impact"></div>
-              <div class="outcome-concept">
-                <strong>Security+ Concept:</strong> <span id="outcome-concept-text"></span>
-              </div>
-              <div class="outcome-actions">
-                <button class="btn btn-primary" id="btn-next-scene" type="button">Continue →</button>
-              </div>
-            </div>
-          </section>
+        <!-- Dismissible First-Turn Floating Tip -->
+        <div class="guide-pill" id="guide-banner">
+          <span><strong>3D SOC Stage:</strong> Click the pulsing alerting tower to investigate · Drag to orbit · Scroll to zoom · Keys <code>1</code> <code>2</code> <code>3</code> decide, <code>Enter</code> advances.</span>
+          <button class="btn-text" id="btn-dismiss-guide" type="button">Dismiss</button>
         </div>
 
-        <!-- RIGHT COLUMN: Telemetry (Gauges + Trajectory + Flags) + Forensic Evidence Inspector -->
-        <aside class="soc-side">
-          <!-- Telemetry Card -->
-          <section class="card card-classified card-telemetry telemetry-card">
-            <div class="card-class-bar" style="margin-bottom:10px;">
-              <span class="class-badge class-telemetry">TELEMETRY · CIA TRIAD</span>
+        <!-- TOP-LEFT FLOATING INCIDENT CARD -->
+        <section class="hud-glass hud-incident-card" id="hud-incident-card">
+          <div class="hud-inc-top">
+            <span class="hud-live-dot"></span>
+            <span class="hud-inc-daytime" id="hud-card-daytime">DAY 01 · MON · 08:15</span>
+            <span class="hud-inc-node" id="hud-card-node">D01 · 1/14</span>
+          </div>
+          <div class="hud-inc-tower-row">
+            <div class="hud-inc-tower" id="hud-card-tower">Dean &amp; Admin Tower</div>
+            <span class="tag tag-branch hidden" id="hud-card-branch">B1</span>
+          </div>
+          <div class="hud-inc-tag" id="hud-card-tag">Suspicious Dean Email</div>
+          <span class="sr-only" id="campus-caption">D01 · Monitoring Mepwe Network</span>
+          <div class="hud-inc-actions">
+            <button class="btn btn-primary btn-pulse" id="btn-toggle-drawer" type="button">Investigate Tower →</button>
+            <button class="btn btn-sm btn-subtle" id="btn-reset-cam" type="button" title="Reset 3D Camera Overview">Reset View</button>
+          </div>
+        </section>
+
+        <!-- BOTTOM-LEFT FLOATING CIA TELEMETRY DOCK -->
+        <section class="hud-glass hud-telemetry-dock" id="hud-telemetry-dock">
+          <!-- Collapsible Live Trajectory Chart Panel -->
+          <div class="trajectory-pop hidden" id="trajectory-pop">
+            <div class="traj-pop-head">
+              <span class="class-badge class-telemetry">5-DAY CIA TRAJECTORY</span>
               <div class="traj-legend">
                 <span class="leg-item"><i class="leg-dot sec"></i>SEC</span>
                 <span class="leg-item"><i class="leg-dot cont"></i>CONT</span>
                 <span class="leg-item"><i class="leg-dot trust"></i>TRUST</span>
               </div>
             </div>
-            <!-- Live Posture Status / Strained Alert Banner -->
-            <div class="posture-banner optimal" id="posture-banner">
-              <span class="posture-dot"></span>
-              <span id="posture-text">ALL CIA METRICS OPTIMAL (75+ across Security, Continuity, Trust)</span>
-            </div>
-            <div class="gauges-grid" id="gauges-container"></div>
             <div class="trajectory-wrap" id="trajectory-container"></div>
+          </div>
+
+          <!-- Live Posture Status / Strained Alert Banner -->
+          <div class="posture-banner optimal" id="posture-banner">
+            <span class="posture-dot"></span>
+            <span id="posture-text">ALL CIA METRICS OPTIMAL (75+ across Security, Continuity, Trust)</span>
+          </div>
+
+          <!-- 3 Compact Circular SVG Radial Gauges -->
+          <div class="gauges-grid gauges-dock" id="gauges-container"></div>
+
+          <!-- Branch Flags + Trajectory Toggle -->
+          <div class="dock-footer">
             <div class="flags-list" id="flags-list">
               <span class="flag-chip neutral">No branch flags triggered yet</span>
             </div>
-          </section>
+            <button class="btn btn-sm btn-subtle btn-traj-toggle" id="btn-toggle-trajectory" type="button" aria-expanded="false">
+              Trajectory ▴
+            </button>
+          </div>
+        </section>
 
-          <!-- Forensic Evidence Inspector -->
-          <section class="card card-classified card-forensics evidence-card">
-            <div class="card-class-bar" style="margin-bottom:10px;">
-              <span class="class-badge class-forensics">FORENSICS · RAW ARTIFACTS</span>
-              <span class="evidence-count" id="evidence-count">1/2 Reviewed</span>
+        <!-- RIGHT-HAND SLIDE-OVER INVESTIGATION & DECISION DRAWER -->
+        <aside class="investigation-drawer" id="investigation-drawer" aria-label="Incident Investigation and Decision Drawer">
+          <div class="drawer-header">
+            <div class="drawer-header-meta">
+              <span class="class-badge class-incident" id="card-incident-badge">DECISION · D01</span>
+              <span class="tag tag-accent" id="scene-chapter">Security+ C1 · C2</span>
+              <span class="tag tag-branch hidden" id="scene-branch-tag">BRANCH B1</span>
+              <span class="tag tag-warn hidden" id="scene-hint-tag">VERIFY EVIDENCE</span>
             </div>
-            <div class="evidence-tabs" id="evidence-tabs"></div>
-            <div class="evidence-viewer" id="evidence-viewer"></div>
-            <div class="smart-terms hidden" id="smart-terms-bar">
-              <span class="smart-terms-label">Terms in this scene:</span>
-              <div class="smart-terms-list" id="smart-terms-list"></div>
+            <button class="btn btn-sm btn-subtle" id="btn-close-drawer" type="button" title="Collapse drawer to view full 3D campus">Hide Drawer ✕</button>
+          </div>
+
+          <div class="drawer-scroll" id="drawer-scroll">
+            <!-- Incident Briefing -->
+            <div class="drawer-briefing">
+              <h2 class="scene-title" id="scene-title">Scene Title</h2>
+              <p class="scene-narrative" id="scene-narrative"></p>
+
+              <!-- Dynamic Branch Callback -->
+              <div class="callback-box hidden" id="callback-box">
+                <div class="callback-title" id="callback-title">EARLIER BRANCH CONSEQUENCE</div>
+                <p id="callback-text"></p>
+              </div>
             </div>
-            <div class="evidence-footer">
-              <span>Spot an unfamiliar acronym or protocol?</span>
-              <button class="btn-link" id="btn-evidence-glossary" type="button">Open Cybersecurity Glossary →</button>
-            </div>
-          </section>
+
+            <!-- STEP 1: LOGICAL INVESTIGATION CHECKLIST -->
+            <section class="drawer-section drawer-forensics">
+              <div class="drawer-sec-head">
+                <span class="class-badge class-forensics">STEP 1 · THINGS TO CHECK</span>
+                <span class="evidence-count" id="checks-progress">0/3 Checks Completed</span>
+              </div>
+
+              <div class="checks-list" id="checks-list"></div>
+
+              <!-- Active Forensic Artifact Viewer -->
+              <div class="evidence-viewer" id="evidence-viewer"></div>
+
+              <!-- Smart Contextual Glossary Chips -->
+              <div class="smart-terms hidden" id="smart-terms-bar">
+                <span class="smart-terms-label">Terms in this scene:</span>
+                <div class="smart-terms-list" id="smart-terms-list"></div>
+              </div>
+              <div class="evidence-footer">
+                <span>Spot an unfamiliar acronym or protocol?</span>
+                <button class="btn-link" id="btn-evidence-glossary" type="button">Open Cybersecurity Glossary →</button>
+              </div>
+            </section>
+
+            <!-- STEP 2: MAKE YOUR OPTIMAL DECISION -->
+            <section class="drawer-section drawer-decision" id="choices-section">
+              <div class="drawer-sec-head">
+                <span class="class-badge class-map">STEP 2 · MAKE YOUR OPTIMAL DECISION</span>
+                <span class="unread-hint hidden" id="unread-evidence-hint">2 logical checks remaining — inspect evidence first</span>
+              </div>
+              <div class="choices-list" id="choices-list"></div>
+
+              <!-- Outcome Feedback -->
+              <div class="outcome-box hidden" id="outcome-box">
+                <div class="outcome-header">
+                  <span class="outcome-badge" id="outcome-badge">OUTCOME</span>
+                  <div class="delta-row" id="outcome-deltas"></div>
+                </div>
+                <p class="outcome-summary" id="outcome-summary"></p>
+                <div class="outcome-impact hidden" id="outcome-branch-impact"></div>
+                <div class="outcome-concept">
+                  <strong>Security+ Concept:</strong> <span id="outcome-concept-text"></span>
+                </div>
+                <div class="outcome-actions">
+                  <button class="btn btn-primary" id="btn-next-scene" type="button">Continue to Next Incident →</button>
+                </div>
+              </div>
+            </section>
+          </div>
         </aside>
       </div>
     </main>
@@ -401,11 +425,11 @@
         </div>
         <div class="modal-body">
           <ol class="instruction-list">
-            <li><strong>Inspect the 3D Campus Map:</strong> Six 3D zones represent Mepwe Institute of Tekinolojia's network. Drag to orbit, or click any building to inspect its role and live posture.</li>
-            <li><strong>Read Every Evidence Tab:</strong> Examine email headers, SIEM logs, X.509 certificates, SHA-256 hashes, and EDR process trees on the right panel. Red/amber values highlight anomalies; green values confirm authenticity.</li>
-            <li><strong>Balance the CIA Triad:</strong> Protect <strong>Security Integrity</strong>, <strong>Enrollment Continuity</strong>, and <strong>Campus Trust</strong>. Legitimate requests (<code>D02</code>, verified portal in <code>D06</code>) are mixed with real attacks—blind blocking hurts Continuity and Trust.</li>
-            <li><strong>Experience Real Branching:</strong> Major branches (<code>D01</code>, <code>D04</code>, <code>D07</code>, <code>D11</code>) mutate later logs, choices, and crises, leading to <strong>4 distinct endings</strong>.</li>
-            <li><strong>Keyboard Shortcuts:</strong> Press <code>1</code>, <code>2</code>, or <code>3</code> to select a response, <code>Enter</code> to advance to the next event, and <code>Esc</code> to close modals.</li>
+            <li><strong>Explore the Full-Screen 3D Campus:</strong> Six 3D buildings represent Mepwe Institute of Tekinolojia's live network. Drag to orbit, scroll to zoom, and click the pulsing alerting tower (or its floating label) to open the Investigation Drawer.</li>
+            <li><strong>Complete Every Logical Check (Step 1):</strong> Run each forensic check in <code>THINGS TO CHECK</code> to inspect SMTP headers, SIEM logs, X.509 certificates, SHA-256 character diffs, and EDR process trees before choosing.</li>
+            <li><strong>Balance the CIA Triad (Step 2):</strong> Protect <strong>Security Integrity</strong>, <strong>Enrollment Continuity</strong>, and <strong>Campus Trust</strong>. Legitimate tickets (<code>D02</code>, verified portal in <code>D06</code>) are mixed with real attacks—blind blocking hurts Continuity and Trust.</li>
+            <li><strong>Experience Real Branching:</strong> Major branches (<code>D01</code>, <code>D04</code>, <code>D07</code>, <code>D11</code>) visibly mutate the 3D campus shields/breaches and alter later logs, leading to <strong>4 distinct endings</strong>.</li>
+            <li><strong>Keyboard Shortcuts:</strong> Press <code>1</code>, <code>2</code>, or <code>3</code> to select a response, <code>Enter</code> to advance to the next incident, and <code>Esc</code> to close modals or collapse the drawer.</li>
           </ol>
         </div>
         <div class="modal-footer">
@@ -477,11 +501,11 @@
   </div>
 
   <script src="vendor/three.min.js"></script>
-  <script src="sound.js?v=7"></script>
-  <script src="game-data.js?v=7"></script>
-  <script src="glossary-data.js?v=7"></script>
-  <script src="campus-3d.js?v=7"></script>
-  <script src="charts.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="sound.js?v=9"></script>
+  <script src="game-data.js?v=9"></script>
+  <script src="glossary-data.js?v=9"></script>
+  <script src="campus-3d.js?v=9"></script>
+  <script src="charts.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

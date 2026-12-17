@@ -1,4 +1,4 @@
-// Cyber Choices: Operation Enrollment Shield — Deterministic 3D SOC Engine
+// Cyber Choices: Operation Enrollment Shield — Full-Screen 3D SOC Simulator Engine
 
 (function () {
   const DATA = window.GAME_DATA;
@@ -27,9 +27,11 @@
     flags: { B1: null, B2: null, B3: null, B4: null },
     history: [],
     visited: new Set(),
-    seenTabs: new Set(),
+    completedChecks: new Set(),
     currentChoiceMade: false,
-    activeEvidenceTab: 0,
+    activeCheckIndex: -1,
+    drawerOpen: false,
+    trajectoryOpen: false,
     elapsedSeconds: 0,
     timerInterval: null,
     guideDismissed: false
@@ -74,13 +76,51 @@
     if (campus3D && campus3D.setTheme) campus3D.setTheme(t);
   }
 
+  function setDrawerOpen(open) {
+    state.drawerOpen = !!open;
+    const drawer = $("investigation-drawer");
+    if (drawer) drawer.classList.toggle("drawer-collapsed", !state.drawerOpen);
+
+    const toggleBtn = $("btn-toggle-drawer");
+    if (toggleBtn) {
+      if (state.drawerOpen) {
+        toggleBtn.textContent = "Hide Drawer ✕";
+        toggleBtn.classList.remove("btn-pulse");
+      } else {
+        toggleBtn.textContent = "Investigate Tower →";
+        toggleBtn.classList.add("btn-pulse");
+      }
+    }
+  }
+
+  function setTrajectoryOpen(open) {
+    state.trajectoryOpen = !!open;
+    const pop = $("trajectory-pop");
+    const btn = $("btn-toggle-trajectory");
+    if (pop) pop.classList.toggle("hidden", !state.trajectoryOpen);
+    if (btn) {
+      btn.textContent = state.trajectoryOpen ? "Trajectory ▾" : "Trajectory ▴";
+      btn.setAttribute("aria-expanded", String(state.trajectoryOpen));
+    }
+  }
+
   function ensureCampus3D() {
     if (!campus3D && window.Campus3D) {
       campus3D = window.Campus3D.createCampusScene(
         $("campus-3d-canvas"),
         $("campus-labels"),
         $("campus-caption"),
-        $("campus-inspect")
+        $("campus-inspect"),
+        {
+          onSelectZone: (zoneId, isActive) => {
+            if (isActive) {
+              SFX.playClick();
+              setDrawerOpen(true);
+            } else {
+              SFX.playTab();
+            }
+          }
+        }
       );
       const curTheme = document.documentElement.getAttribute("data-theme") || "dark";
       if (campus3D.setTheme) campus3D.setTheme(curTheme);
@@ -114,7 +154,7 @@
         flags: state.flags,
         history: state.history,
         visited: Array.from(state.visited),
-        seenTabs: Array.from(state.seenTabs),
+        completedChecks: Array.from(state.completedChecks),
         elapsedSeconds: state.elapsedSeconds,
         guideDismissed: state.guideDismissed
       };
@@ -159,15 +199,16 @@
       state.flags = saved.flags || { B1: null, B2: null, B3: null, B4: null };
       state.history = saved.history || [];
       state.visited = new Set(saved.visited || []);
-      state.seenTabs = new Set(saved.seenTabs || []);
+      state.completedChecks = new Set(saved.completedChecks || saved.seenTabs || []);
       state.elapsedSeconds = saved.elapsedSeconds || 0;
       state.guideDismissed = !!saved.guideDismissed;
       state.currentChoiceMade = false;
-      state.activeEvidenceTab = 0;
+      state.activeCheckIndex = -1;
       $("timer-display").textContent = formatTime(state.elapsedSeconds);
       startTimer();
       syncPresenterControls();
       showScreen("screen-game");
+      setDrawerOpen(false);
       renderNode();
     } catch (e) {
       resetGame();
@@ -185,19 +226,36 @@
     state.flags = { B1: null, B2: null, B3: null, B4: null };
     state.history = [];
     state.visited = new Set();
-    state.seenTabs = new Set();
+    state.completedChecks = new Set();
     state.currentChoiceMade = false;
-    state.activeEvidenceTab = 0;
+    state.activeCheckIndex = -1;
     state.elapsedSeconds = 0;
     $("timer-display").textContent = "00:00";
     startTimer();
     syncPresenterControls();
     showScreen("screen-game");
+    setTrajectoryOpen(false);
+    setDrawerOpen(false);
     renderNode();
   }
 
   function getChoicesForNode(node) {
     return typeof node.getChoices === "function" ? node.getChoices(state) : node.choices;
+  }
+
+  function getChecksForNode(node, artifacts) {
+    if (typeof node.getChecks === "function") {
+      const list = node.getChecks(state);
+      if (Array.isArray(list) && list.length > 0) return list;
+    }
+    // Graceful fallback if getChecks is not present
+    return (artifacts || []).map((art, idx) => ({
+      id: `ev-${idx}`,
+      stepTitle: `Inspect ${art.tab || art.type || `Artifact ${idx + 1}`}`,
+      toolLabel: art.type || "FORENSIC LOG",
+      summary: art.badge ? `Review ${art.badge} details before deciding.` : "Verify technical fields and anomalies.",
+      artifactIndex: idx
+    }));
   }
 
   function updateHUD() {
@@ -208,12 +266,35 @@
     $("hud-counter").textContent = `${node.id} (${state.nodeIndex + 1}/${total})`;
     $("progress-fill").style.width = `${Math.round(((state.nodeIndex + 1) / total) * 100)}%`;
 
+    // Update Top-Left Floating Incident Card
+    const zoneMeta = window.Campus3D && window.Campus3D.getZoneById
+      ? window.Campus3D.getZoneById(node.towerId || "registrar")
+      : { label: "Mepwe Campus Network" };
+
+    if ($("hud-card-daytime")) $("hud-card-daytime").textContent = `${node.dayLabel} · ${node.time}`;
+    if ($("hud-card-node")) $("hud-card-node").textContent = `${node.id} · ${state.nodeIndex + 1}/${total}`;
+    if ($("hud-card-tower")) $("hud-card-tower").textContent = zoneMeta.label;
+    if ($("hud-card-tag")) $("hud-card-tag").textContent = node.incidentTag || node.title;
+
+    const cardBranch = $("hud-card-branch");
+    if (cardBranch) {
+      if (node.branchId) {
+        cardBranch.textContent = `BRANCH ${node.branchId}`;
+        cardBranch.classList.remove("hidden");
+      } else {
+        cardBranch.classList.add("hidden");
+      }
+    }
+
     CHARTS.renderRadialGauges($("gauges-container"), state.metrics);
     CHARTS.renderTrajectoryChart($("trajectory-container"), state.snapshots);
     updatePostureBanner();
 
     if (campus3D) {
-      campus3D.updateState(node.id, state.flags);
+      campus3D.updateState(node.id, state.flags, {
+        towerId: node.towerId,
+        incidentTag: node.incidentTag
+      });
     }
 
     const incBadge = $("card-incident-badge");
@@ -227,7 +308,7 @@
     if (activeFlags.length === 0) {
       const span = document.createElement("span");
       span.className = "flag-chip neutral";
-      span.textContent = "No branch flags triggered yet";
+      span.textContent = "No branch flags yet";
       flagsList.appendChild(span);
     } else {
       activeFlags.forEach((flagKey) => {
@@ -256,98 +337,174 @@
     if (critical.length > 0) {
       banner.className = "posture-banner critical";
       const list = critical.map(([k, v]) => `${k} (${v})`).join(", ");
-      textEl.textContent = `CRITICAL POSTURE: ${list} — Immediate risk of Enrollment Lockdown (Ending D)!`;
+      textEl.textContent = `CRITICAL POSTURE: ${list} — Immediate Lockdown risk (Ending D)!`;
     } else if (strained.length > 0) {
       banner.className = "posture-banner strained";
       const list = strained.map(([k, v]) => `${k} (${v})`).join(", ");
-      textEl.textContent = `POSTURE STRAINED: ${list} — Watch CIA balance to protect Ending A!`;
+      textEl.textContent = `POSTURE STRAINED: ${list} — Protect CIA balance for Ending A!`;
     } else {
       banner.className = "posture-banner optimal";
       textEl.textContent = "ALL CIA METRICS OPTIMAL (75+ across Security, Continuity, Trust)";
     }
   }
 
-  function renderEvidence(node) {
-    const artifacts = node.getEvidence(state);
-    if (state.activeEvidenceTab >= artifacts.length) state.activeEvidenceTab = 0;
-    state.seenTabs.add(`${node.id}:${state.activeEvidenceTab}`);
+  function buildHashDiffElement(hc) {
+    const expected = String(hc.expected || "").trim();
+    const actual = String(hc.actual || "").trim();
+    const maxLen = Math.max(expected.length, actual.length);
+    let mismatches = 0;
 
-    const seenCount = artifacts.filter((_, idx) => state.seenTabs.has(`${node.id}:${idx}`)).length;
-    $("evidence-count").textContent = `${seenCount}/${artifacts.length} Reviewed`;
+    let expHtml = "";
+    let actHtml = "";
+    for (let i = 0; i < maxLen; i++) {
+      const cExp = expected[i] || "";
+      const cAct = actual[i] || "";
+      if (cExp === cAct) {
+        expHtml += `<span class="hash-char-ok">${escapeHtml(cExp)}</span>`;
+        actHtml += `<span class="hash-char-ok">${escapeHtml(cAct)}</span>`;
+      } else {
+        mismatches++;
+        if (cExp) expHtml += `<span class="hash-char-bad">${escapeHtml(cExp)}</span>`;
+        if (cAct) actHtml += `<span class="hash-char-bad">${escapeHtml(cAct)}</span>`;
+      }
+    }
 
-    const unread = artifacts.length - seenCount;
+    const box = document.createElement("div");
+    box.className = "hash-diff-box";
+    const isMatch = mismatches === 0 && expected.length > 0;
+    box.innerHTML = `
+      <div class="hash-diff-header">
+        <span class="hash-diff-title">SHA-256 CHARACTER DIFF VERIFIER</span>
+        <span class="hash-diff-status ${isMatch ? "match" : "mismatch"}">
+          ${isMatch ? `EXACT MATCH (${maxLen}/${maxLen} hex chars)` : `MISMATCH DETECTED (${mismatches} chars differ)`}
+        </span>
+      </div>
+      <div class="hash-diff-row">
+        <div class="hash-diff-label">${escapeHtml(hc.expectedLabel || "Expected Official Digest")}</div>
+        <div class="hash-diff-chars">${expHtml}</div>
+      </div>
+      <div class="hash-diff-row" style="margin-bottom:0;">
+        <div class="hash-diff-label">${escapeHtml(hc.actualLabel || "Computed Local Digest")}</div>
+        <div class="hash-diff-chars">${actHtml}</div>
+      </div>
+    `;
+    return box;
+  }
+
+  function renderInvestigation(node) {
+    const artifacts = node.getEvidence(state) || [];
+    const checks = getChecksForNode(node, artifacts);
+
+    const completedCount = checks.filter((chk) => state.completedChecks.has(`${node.id}:${chk.id}`)).length;
+    const progressEl = $("checks-progress");
+    if (progressEl) {
+      progressEl.textContent = completedCount === checks.length
+        ? `${completedCount}/${checks.length} Checks Completed ✓`
+        : `${completedCount}/${checks.length} Checks Completed`;
+    }
+
+    const remaining = checks.length - completedCount;
     const hintEl = $("unread-evidence-hint");
     if (hintEl) {
-      if (unread > 0 && !state.currentChoiceMade) {
-        hintEl.textContent = `${unread} unread evidence tab${unread === 1 ? "" : "s"}`;
+      if (remaining > 0 && !state.currentChoiceMade) {
+        hintEl.textContent = `${remaining} logical check${remaining === 1 ? "" : "s"} remaining — inspect evidence first`;
         hintEl.classList.remove("hidden");
       } else {
         hintEl.classList.add("hidden");
       }
     }
-    saveProgress();
 
-    const tabsEl = $("evidence-tabs");
-    tabsEl.innerHTML = "";
-
-    artifacts.forEach((art, idx) => {
+    const checksEl = $("checks-list");
+    checksEl.innerHTML = "";
+    checks.forEach((chk, idx) => {
+      const isChecked = state.completedChecks.has(`${node.id}:${chk.id}`);
+      const isActive = idx === state.activeCheckIndex;
       const btn = document.createElement("button");
       btn.type = "button";
-      const isSeen = state.seenTabs.has(`${node.id}:${idx}`);
-      btn.className = `ev-tab${idx === state.activeEvidenceTab ? " active" : ""}${isSeen ? " seen" : ""}`;
-      btn.textContent = art.tab;
+      btn.className = `check-item${isChecked ? " checked" : ""}${isActive ? " active" : ""}`;
+      btn.innerHTML = `
+        <span class="check-box" aria-hidden="true">${isChecked ? "✓" : ""}</span>
+        <div class="check-copy">
+          <div class="check-top-row">
+            <span class="check-title">${escapeHtml(chk.stepTitle)}</span>
+            <span class="check-tool">${escapeHtml(chk.toolLabel || "CHECK")}</span>
+          </div>
+          <div class="check-summary">${escapeHtml(chk.summary || "")}</div>
+        </div>
+      `;
       btn.addEventListener("click", () => {
         SFX.playTab();
-        state.activeEvidenceTab = idx;
-        renderEvidence(node);
+        state.completedChecks.add(`${node.id}:${chk.id}`);
+        state.activeCheckIndex = idx;
+        renderInvestigation(node);
+        saveProgress();
       });
-      tabsEl.appendChild(btn);
+      checksEl.appendChild(btn);
     });
 
-    const art = artifacts[state.activeEvidenceTab];
     const viewer = $("evidence-viewer");
     viewer.innerHTML = "";
 
-    const header = document.createElement("div");
-    header.className = "artifact-header-bar";
-    header.innerHTML = `
-      <span class="artifact-type">${escapeHtml(art.type)}</span>
-      <span class="artifact-badge ${art.badgeTone || ""}">${escapeHtml(art.badge || "")}</span>
-    `;
-    viewer.appendChild(header);
+    if (state.activeCheckIndex < 0 || state.activeCheckIndex >= checks.length) {
+      viewer.innerHTML = `
+        <div class="evidence-placeholder">
+          <strong>Select a forensic check above to inspect live evidence</strong>
+          <span>Verify logs, headers, certificates, or hashes before making your decision below.</span>
+        </div>
+      `;
+    } else {
+      const activeChk = checks[state.activeCheckIndex];
+      const art = activeChk.extraArtifact || artifacts[activeChk.artifactIndex] || artifacts[0];
+      const hashCompare = activeChk.hashCompare || (art && art.hashCompare) || null;
 
-    if (art.meta && art.meta.length > 0) {
-      const tbl = document.createElement("table");
-      tbl.className = "meta-table";
-      art.meta.forEach(([k, v, tone]) => {
-        const tr = document.createElement("tr");
-        const td1 = document.createElement("td");
-        td1.textContent = k;
-        const td2 = document.createElement("td");
-        td2.textContent = v;
-        if (tone) td2.className = `meta-val-${tone}`;
-        tr.appendChild(td1);
-        tr.appendChild(td2);
-        tbl.appendChild(tr);
-      });
-      viewer.appendChild(tbl);
+      if (art) {
+        const header = document.createElement("div");
+        header.className = "artifact-header-bar";
+        header.innerHTML = `
+          <span class="artifact-type">${escapeHtml(art.type || activeChk.toolLabel || "FORENSIC ARTIFACT")}</span>
+          <span class="artifact-badge ${art.badgeTone || ""}">${escapeHtml(art.badge || "INSPECTED")}</span>
+        `;
+        viewer.appendChild(header);
+
+        if (art.meta && art.meta.length > 0) {
+          const tbl = document.createElement("table");
+          tbl.className = "meta-table";
+          art.meta.forEach(([k, v, tone]) => {
+            const tr = document.createElement("tr");
+            const td1 = document.createElement("td");
+            td1.textContent = k;
+            const td2 = document.createElement("td");
+            td2.textContent = v;
+            if (tone) td2.className = `meta-val-${tone}`;
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            tbl.appendChild(tr);
+          });
+          viewer.appendChild(tbl);
+        }
+
+        if (art.pre) {
+          const pre = document.createElement("pre");
+          pre.className = "artifact-pre";
+          pre.textContent = art.pre;
+          viewer.appendChild(pre);
+        }
+
+        if (art.body) {
+          const div = document.createElement("div");
+          div.className = "artifact-body";
+          div.textContent = art.body;
+          viewer.appendChild(div);
+        }
+      }
+
+      if (hashCompare) {
+        viewer.appendChild(buildHashDiffElement(hashCompare));
+      }
     }
 
-    if (art.pre) {
-      const pre = document.createElement("pre");
-      pre.className = "artifact-pre";
-      pre.textContent = art.pre;
-      viewer.appendChild(pre);
-    }
-
-    if (art.body) {
-      const div = document.createElement("div");
-      div.className = "artifact-body";
-      div.textContent = art.body;
-      viewer.appendChild(div);
-    }
-
-    renderSmartGlossaryChips(node, artifacts);
+    const allArtifacts = [...artifacts, ...checks.map((c) => c.extraArtifact).filter(Boolean)];
+    renderSmartGlossaryChips(node, allArtifacts);
   }
 
   function renderSmartGlossaryChips(node, artifacts) {
@@ -358,7 +515,7 @@
     const blob = [
       node.title,
       node.narrative,
-      ...artifacts.map((a) => [a.tab, a.body || "", a.pre || "", ...(a.meta || []).flat()].join(" "))
+      ...artifacts.map((a) => [a.tab || "", a.type || "", a.body || "", a.pre || "", ...(a.meta || []).flat()].join(" "))
     ]
       .join(" ")
       .toLowerCase();
@@ -390,9 +547,10 @@
     const node = DATA.nodes[state.nodeIndex];
     state.visited.add(node.id);
     state.currentChoiceMade = false;
-    state.activeEvidenceTab = 0;
+    state.activeCheckIndex = -1;
 
-    $("guide-banner").classList.toggle("hidden", state.guideDismissed || state.nodeIndex > 0);
+    const guide = $("guide-banner");
+    if (guide) guide.classList.toggle("hidden", state.guideDismissed || state.nodeIndex > 0);
 
     updateHUD();
     syncPresenterControls();
@@ -448,7 +606,11 @@
     });
 
     $("outcome-box").classList.add("hidden");
-    renderEvidence(node);
+    renderInvestigation(node);
+
+    const drawerScroll = $("drawer-scroll");
+    if (drawerScroll) drawerScroll.scrollTop = 0;
+    saveProgress();
   }
 
   function handleChoice(node, choice) {
@@ -468,7 +630,6 @@
       state.flags[choice.setFlag.branch] = choice.setFlag.value;
     }
 
-    // Maintain chronological order in history & snapshots
     const entry = {
       order: state.nodeIndex,
       nodeId: node.id,
@@ -503,10 +664,9 @@
     syncPresenterControls();
 
     if (campus3D) {
-      campus3D.triggerFeedback(choice.rating, node.id);
+      campus3D.triggerFeedback(choice.rating, node.id, node.towerId);
     }
 
-    // Tactile Web Audio feedback based on decision quality & strained posture
     if (choice.rating === "optimal") SFX.playOptimal();
     else if (choice.rating === "mixed") SFX.playMixed();
     else SFX.playRisky();
@@ -557,13 +717,19 @@
     if (state.nodeIndex >= DATA.nodes.length - 1) {
       nextBtn.textContent = "Complete Shift & View Debrief →";
     } else {
-      nextBtn.textContent = `Continue to ${DATA.nodes[state.nodeIndex + 1].id} →`;
+      const nextNode = DATA.nodes[state.nodeIndex + 1];
+      nextBtn.textContent = `Continue to Next Incident (${nextNode.id}) →`;
     }
 
-    $("outcome-box").classList.remove("hidden");
+    const outcomeBox = $("outcome-box");
+    outcomeBox.classList.remove("hidden");
     const hintEl = $("unread-evidence-hint");
     if (hintEl) hintEl.classList.add("hidden");
     saveProgress();
+
+    setTimeout(() => {
+      outcomeBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 60);
   }
 
   function evaluateEnding() {
@@ -860,6 +1026,7 @@
       renderDebrief();
     } else {
       state.nodeIndex += 1;
+      setDrawerOpen(false);
       renderNode();
     }
   }
@@ -882,7 +1049,6 @@
     checkSavedProgress();
     $("topbar-progress").classList.add("hidden");
 
-    // Initialize saved theme & sound state
     let savedTheme = "dark";
     try { savedTheme = localStorage.getItem(THEME_KEY) || "dark"; } catch (e) {}
     applyTheme(savedTheme);
@@ -907,22 +1073,33 @@
     $("btn-dismiss-guide").addEventListener("click", () => {
       state.guideDismissed = true;
       $("guide-banner").classList.add("hidden");
+      saveProgress();
     });
 
     $("btn-reset-cam").addEventListener("click", () => {
+      SFX.playClick();
       if (campus3D) campus3D.resetCamera();
     });
 
-    const expandBtn = $("btn-expand-cam");
-    if (expandBtn) {
-      expandBtn.addEventListener("click", () => {
-        const stage = document.querySelector(".campus-stage");
-        if (!stage) return;
-        const expanded = stage.classList.toggle("expanded");
-        expandBtn.textContent = expanded ? "Compact 3D" : "Expand 3D";
-        setTimeout(() => campus3D && campus3D.resize(), 240);
-      });
-    }
+    $("btn-toggle-drawer").addEventListener("click", () => {
+      SFX.playClick();
+      const nextOpen = !state.drawerOpen;
+      setDrawerOpen(nextOpen);
+      if (nextOpen && campus3D) {
+        const node = DATA.nodes[state.nodeIndex];
+        if (node && node.towerId) campus3D.focusZone(node.towerId, true);
+      }
+    });
+
+    $("btn-close-drawer").addEventListener("click", () => {
+      SFX.playClick();
+      setDrawerOpen(false);
+    });
+
+    $("btn-toggle-trajectory").addEventListener("click", () => {
+      SFX.playTab();
+      setTrajectoryOpen(!state.trajectoryOpen);
+    });
 
     $("btn-next-scene").addEventListener("click", () => { SFX.playClick(); advanceScene(); });
 
@@ -973,6 +1150,7 @@
       $("presenter-state").textContent = state.presenterMode ? "ON" : "OFF";
       $("presenter-bar").classList.toggle("hidden", !state.presenterMode);
       syncPresenterControls();
+      setTimeout(() => campus3D && campus3D.resize(), 60);
     });
 
     $("btn-presenter-apply").addEventListener("click", () => {
@@ -985,6 +1163,7 @@
       state.nodeIndex = parseInt($("presenter-node-select").value, 10) || 0;
       startTimer();
       showScreen("screen-game");
+      setDrawerOpen(true);
       renderNode();
     });
 
@@ -1002,11 +1181,18 @@
     $("btn-export-md").addEventListener("click", exportMarkdownLog);
     $("btn-export-json").addEventListener("click", exportJsonLog);
 
-    // Keyboard shortcuts (1/2/3 to pick choice, Enter to continue, Esc to close modals)
+    // Keyboard shortcuts (1/2/3 to pick choice, Enter to continue, Esc to close modals or collapse drawer)
     document.addEventListener("keydown", (e) => {
       if (e.target && ["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
       if (e.key === "Escape") {
-        document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.add("hidden"));
+        const openModals = Array.from(document.querySelectorAll(".modal-backdrop")).filter(
+          (m) => !m.classList.contains("hidden")
+        );
+        if (openModals.length > 0) {
+          openModals.forEach((m) => m.classList.add("hidden"));
+        } else if (state.drawerOpen) {
+          setDrawerOpen(false);
+        }
         return;
       }
       if (!state.started || state.finished) return;
@@ -1016,6 +1202,7 @@
       if (anyModalOpen) return;
 
       if (!state.currentChoiceMade && ["1", "2", "3"].includes(e.key)) {
+        if (!state.drawerOpen) setDrawerOpen(true);
         const btn = document.querySelector(`.choice-btn[data-key-idx="${e.key}"]`);
         if (btn && !btn.disabled) btn.click();
       } else if (state.currentChoiceMade && e.key === "Enter") {
